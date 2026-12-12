@@ -14,6 +14,7 @@ import { Colors, Fonts } from '@/constants/theme';
 import { useCardKeeper } from '@/lib/badge-store';
 import { syncNow } from '@/lib/cloud';
 import { scheduleReminderRefresh, useReminderLinks } from '@/lib/notifications';
+import { useOnboarded } from '@/lib/onboarding';
 import { invalidateDb, queryClient } from '@/lib/queries';
 import { useMyProfile } from '@/lib/social';
 import { supabaseConfigured, useSession } from '@/lib/supabase';
@@ -72,7 +73,12 @@ function useAccess() {
 }
 
 function RootStack() {
-  const { ready, open } = useAccess();
+  const access = useAccess();
+  const { ready } = access;
+  // Signed in with a username, the first-run screen comes once per account before the app itself.
+  const onboarded = useOnboarded();
+  const open = access.open && onboarded;
+  const onboarding = access.open && !onboarded;
   // A font that fails to load falls back to the system font: never keep the splash up for it.
   const [fontsLoaded, fontError] = useFonts({
     InstrumentSerif_400Regular_Italic,
@@ -118,7 +124,10 @@ function RootStack() {
         <Stack.Screen name="card/[id]" options={{ presentation: 'modal', title: '' }} />
         <Stack.Screen name="country" options={{ presentation: 'modal', title: 'Country' }} />
       </Stack.Protected>
-      <Stack.Protected guard={!open}>
+      <Stack.Protected guard={onboarding}>
+        <Stack.Screen name="onboarding" options={{ title: 'What have you seen?', gestureEnabled: false }} />
+      </Stack.Protected>
+      <Stack.Protected guard={!access.open}>
         <Stack.Screen name="sign-in" options={{ title: 'Sign in', gestureEnabled: false }} />
       </Stack.Protected>
     </Stack>
