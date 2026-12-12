@@ -1,4 +1,4 @@
-import { badgeLabel, byCategory, completedLists, countLabel, listProgress, notInLibrary, subtitle } from '../collections';
+import { badgeLabel, byCategory, completedLists, countLabel, listProgress, notInLibrary, starterLists, subtitle } from '../collections';
 import type { CollectionSummary } from '../meili';
 import type { TitleStatus } from '../progress';
 
@@ -97,5 +97,28 @@ describe('completedLists', () => {
       { id: 'empty', title_ids: [] },
     ];
     expect(completedLists(lists, status).map((l) => l.id)).toEqual(['done']);
+  });
+});
+
+describe('starterLists', () => {
+  const lists = [
+    { id: 'a', category: 'best' as const, title: 'Top rated movies', movies: 100, shows: 0 },
+    { id: 'b', category: 'best' as const, title: 'Top rated shows', movies: 0, shows: 100 },
+    { id: 'c', category: 'best' as const, title: 'NYT: 100 best TV shows of the 21st century', movies: 0, shows: 100 },
+    { id: 'd', category: 'decade' as const, title: 'Best movies of the 2010s', movies: 50, shows: 0 },
+    { id: 'e', category: 'decade' as const, title: 'Best series of the 1990s', movies: 0, shows: 50 },
+    { id: 'f', category: 'director' as const, title: 'Christopher Nolan', movies: 12, shows: 0 },
+  ];
+
+  it('keeps the best-of and decade lists of one kind, with short labels', () => {
+    expect(starterLists(lists, 'movie')).toEqual([
+      { id: 'a', label: 'Top rated' },
+      { id: 'd', label: '2010s' },
+    ]);
+    expect(starterLists(lists, 'tv')).toEqual([
+      { id: 'b', label: 'Top rated' },
+      { id: 'c', label: 'NYT' },
+      { id: 'e', label: '1990s' },
+    ]);
   });
 });
