@@ -23,9 +23,11 @@
  *
  * Full mode: reads every id from TMDB's daily export files (about 1.2 million titles), most popular first,
  * and fetches each title's details: one request per title, so about 8 hours at the default 40 requests a
- * second. Progress is saved in .cache/tmdb/state.json after every batch: run the same command again to
+ * second. TMDB has no fixed limit (its docs speak of "the 40 requests per second range"); a higher --rate
+ * works while TMDB accepts it, and when it answers 429 the whole script pauses as long as it asks. Progress is saved in .cache/tmdb/state.json after every batch: run the same command again to
  * pick up where it stopped. Titles that are adult, or have neither a poster nor a summary, are left out.
  * Options: --limit N (only the N most popular of each kind), --rate N (requests a second, default 40),
+ * --concurrency N (requests in flight, default enough for --rate at half a second a request),
  * --restart (ignore saved progress), --dry-run (write documents to .cache/tmdb/dry-run.jsonl, not Meilisearch).
  *
  * Changes mode: asks TMDB which titles changed since the last full or changes run (or the last [days] days),
@@ -58,7 +60,9 @@ const LANGUAGE = env.TMDB_LANGUAGE ?? 'fr-FR';
 const PAGES = Math.min(500, Number(option('--pages') ?? 100));
 const LIMIT = Number(option('--limit') ?? 0);
 const RATE = Number(option('--rate') ?? 40);
-const CONCURRENCY = 24; // requests in flight; the rate limit above is what paces them
+// Requests in flight. A TMDB request takes up to about half a second, so reaching RATE needs about RATE / 2 of them;
+// the rate limit above is what paces them.
+const CONCURRENCY = Number(option('--concurrency') ?? Math.max(24, Math.ceil(RATE / 2)));
 // Titles fetched, sent to Meilisearch and checkpointed together. Large on purpose: every Meilisearch batch has a
 // fixed cost of minutes on a big index, so fewer, fuller batches index many more titles a second.
 const BATCH = 5000; // more would hold too many episodes in memory: 2,000 popular shows already weigh hundreds of MB
@@ -84,6 +88,7 @@ const isoDate = (d) => d.toISOString().slice(0, 10);
 // ---------- TMDB ----------
 
 let nextSlot = 0;
+let throttled = 0; // 429 answers from TMDB, shown in the progress lines
 /** Spaces request starts so the script stays under RATE requests a second. */
 async function throttle() {
   const now = Date.now();
@@ -111,8 +116,16 @@ async function tmdb(path, params = {}) {
       throw e;
     }
     if (res.ok) return res.json();
-    if ((res.status === 429 || res.status >= 500) && attempt < 5) {
-      await sleep(1000 * (Number(res.headers.get('retry-after')) || attempt + 1));
+    if (res.status === 429) {
+      // TMDB asks to slow down: hold back every request, not only this one, and keep trying (a long run at a
+      // high --rate meets many of these; giving up would stop the import).
+      throttled++;
+      const pause = Number(res.headers.get('retry-after')) || Math.min(attempt + 1, 10);
+      nextSlot = Math.max(nextSlot, Date.now() + 1000 * pause);
+      continue;
+    }
+    if (res.status >= 500 && attempt < 5) {
+      await sleep(1000 * (attempt + 1));
       continue;
     }
     throw Object.assign(new Error(`TMDB ${path} failed: ${res.status}`), { status: res.status });
@@ -559,7 +572,7 @@ async function importAll() {
       const left = Math.round((ids.length - progress.offset) / rate / 60);
       console.log(
         `  ${kind}: ${progress.offset.toLocaleString()}/${ids.length.toLocaleString()} (${kept.toLocaleString()} kept, ` +
-          `${rate.toFixed(0)}/s, about ${left} min left)`
+          `${rate.toFixed(0)}/s, about ${left} min left${throttled ? `, ${throttled} slowed down by TMDB` : ''})`
       );
     }
     progress.done = true;
