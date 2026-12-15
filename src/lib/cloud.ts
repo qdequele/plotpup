@@ -26,6 +26,7 @@ export type Profile = {
   bio: string | null;
   avatar_url: string | null;
   watchlist_public: boolean;
+  onboarded_at?: string | null; // when the first-run "what have you seen?" screen was finished
 };
 
 export type TitleRef = {

@@ -74,3 +74,17 @@ export function completedLists<T extends { title_ids: string[] }>(lists: T[], st
     (l) => l.title_ids.length > 0 && l.title_ids.every((id) => status.get(id.replace('-', ':')) === 'seen')
   );
 }
+
+/**
+ * The lists the first-run screen offers for one kind of title: the best of all time, then each decade, in
+ * catalogue order (newest decade first). Labels are short enough for a row of chips: "Top rated", "2010s".
+ */
+export function starterLists(lists: Pick<CollectionSummary, 'id' | 'category' | 'title' | 'movies' | 'shows'>[], kind: 'movie' | 'tv') {
+  return lists
+    .filter((l) => l.category === 'best' || l.category === 'decade')
+    .filter((l) => (kind === 'movie' ? l.movies > 0 && l.shows === 0 : l.shows > 0 && l.movies === 0))
+    .map((l) => ({
+      id: l.id,
+      label: (l.category === 'decade' && l.title.match(/\d{4}s/)?.[0]) || l.title.split(':')[0].replace(/ (movies|shows|series)$/i, ''),
+    }));
+}

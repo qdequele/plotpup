@@ -538,4 +538,12 @@ export const messages = {
   "titles": ["titres","títulos","Titel","titoli"],
   "title": ["titre","título","Titel","titolo"],
   "yesterday (plural)": ["hier","ayer","gestern","ieri"],
+  "What have you seen?": ["Qu’as-tu déjà vu ?","¿Qué has visto ya?","Was kennst du schon?","Cosa hai già visto?"],
+  "Some titles were not marked": ["Certains titres n’ont pas été marqués","Algunos títulos no se han marcado","Einige Titel wurden nicht markiert","Alcuni titoli non sono stati segnati"],
+  "Could not load {0}. Try again later in Discover.": ["Titres non chargés : {0}. Réessaie plus tard dans Découvrir.","Títulos sin cargar: {0}. Inténtalo más tarde en Descubrir.","Nicht geladene Titel: {0}. Versuche es später unter „Entdecken“ erneut.","Titoli non caricati: {0}. Riprova più tardi in Scopri."],
+  "The lists are not available right now.": ["Les listes sont indisponibles pour le moment.","Las listas no están disponibles en este momento.","Die Listen sind momentan nicht verfügbar.","Le liste non sono disponibili al momento."],
+  "Try again": ["Réessayer","Reintentar","Erneut versuchen","Riprova"],
+  "Later": ["Plus tard","Más tarde","Später","Più tardi"],
+  "Select what you’ve seen to start your profile and stats. You can add more later.": ["Sélectionne les films et séries déjà vus pour remplir ton profil et tes statistiques. Tu pourras en ajouter plus tard.","Elige lo que ya has visto para empezar tu perfil y tus estadísticas. Podrás añadir más después.","Wähle für dein Profil und deine Statistik aus, was du schon gesehen hast. Du kannst später mehr hinzufügen.","Scegli cosa hai già visto per iniziare a compilare il profilo e le statistiche. Potrai aggiungere altro più avanti."],
+  "I haven’t seen any of these": ["Je n’ai vu aucun de ces titres","No he visto ninguno","Davon kenne ich noch nichts","Non ho visto nessuno di questi titoli"],
 } as const;

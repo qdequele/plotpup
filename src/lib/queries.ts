@@ -90,8 +90,8 @@ export const useUpcomingMovies = () => useList('upcoming-movie');
 const lists = { staleTime: 60 * 60_000 } as const;
 export const useCollections = () =>
   useQuery({ queryKey: ['catalog', 'collections'], queryFn: ({ signal }) => getCollections(signal), enabled: meiliConfigured, ...lists });
-export const useCollection = (id: string) =>
-  useQuery({ queryKey: ['catalog', 'collection', id], queryFn: ({ signal }) => getCollection(id, signal), ...lists });
+export const useCollection = (id: string, enabled = true) =>
+  useQuery({ queryKey: ['catalog', 'collection', id], queryFn: ({ signal }) => getCollection(id, signal), enabled, ...lists });
 export const useListMembership = () =>
   useQuery({ queryKey: ['catalog', 'list-membership'], queryFn: ({ signal }) => getListMembership(signal), enabled: meiliConfigured, ...lists });
 export const useCollectionsWith = (kind: 'tv' | 'movie', tmdbId: number) =>
