@@ -67,7 +67,7 @@ Providers → Apple, with `com.qdequele.Cinemax` under Client IDs; no secret key
 from the app), and a build from your Mac after the capability was added, so Expo can add Sign in with
 Apple to the App ID and the provisioning profile (see TestFlight below).
 
-PlotPup is the display name in the app and local store metadata. The repository, Supabase and EAS
+The GitHub repository is [qdequele/plotpup](https://github.com/qdequele/plotpup). The Supabase and EAS
 projects retain their Showframe identifiers. Keep the Apple bundle ID `com.qdequele.Cinemax`, the
 `cinemax://` and `showframe://` URL schemes, and the SQLite filename `cinemax.db` for existing installs,
 links and watch histories.

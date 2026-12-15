@@ -6,8 +6,8 @@ which nobody sees.
 
 ## Before submitting
 
-1. **Rename the app record** to PlotPup (App Information → Name). This is also the real availability check
-   for the name: App Store Connect refuses a name another app already uses.
+1. **Check the five listings** in App Store Connect. The PlotPup name and localized copy were verified
+   on 2026-12-16 for en-US, fr-FR, es-ES, de-DE and it. The source is `store.config.json`.
 2. **Deploy the website** (`website/`, see its README) and check `/privacy` and `/support` load. Then make
    sure `SITE_URL` in `src/constants/site.ts` matches the real address.
 3. **Apply the moderation migration and deploy the delete-account function** (they ship with this change):
@@ -15,7 +15,7 @@ which nobody sees.
 4. **Create the review account** (below) and check it signs in with a password on a TestFlight build.
 5. **Push the Supabase email subjects** ("Your PlotPup code"): `supabase config push`, or edit them in the
    dashboard (Authentication → Emails).
-6. **Push the listing to App Store Connect**: `npx eas-cli@latest metadata:push`. It sends `store.config.json`
+6. **Sync future listing changes to App Store Connect**: `npx eas-cli@latest metadata:push`. It sends `store.config.json`
    (name, subtitle, categories, description, keywords, promotional text, URLs) and asks you to sign in to Apple
    the first time. Age rating, App Privacy, copyright and the review contact are still filled in by hand.
 7. **Refresh the screenshots for PlotPup** before uploading them from `store/screenshots/` (below), fill in the listing, pick the TestFlight build, submit.
@@ -33,7 +33,7 @@ which nobody sees.
 | Privacy policy URL | https://showframe.vercel.app/privacy |
 | Support URL | https://showframe.vercel.app/support |
 | Marketing URL | https://showframe.vercel.app |
-| Copyright | 2026 [your name or company] |
+| Copyright | 2026 QFactory |
 | Price | Free |
 
 ### Age rating questionnaire

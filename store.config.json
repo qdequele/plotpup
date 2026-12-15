@@ -29,6 +29,96 @@
         "marketingUrl": "https://showframe.vercel.app",
         "supportUrl": "https://showframe.vercel.app/support",
         "privacyPolicyUrl": "https://showframe.vercel.app/privacy"
+      },
+      "fr-FR": {
+        "title": "PlotPup",
+        "subtitle": "Suivi de films et séries",
+        "description": "Une série en cours, trois films à voir et un épisode qui sort vendredi ? PlotPup garde le fil pour toi.\n\nREPRENDS AU BON ENDROIT\nRetrouve le prochain épisode de chaque série et marque-le comme vu en un geste. Tu as dévoré une saison entière ? Coche-la en une fois. Le calendrier affiche les prochaines sorties et tu peux choisir l’heure de tes rappels.\n\nTROUVE TON FILM DU SOIR\nGarde tes envies dans une liste et consulte les services de streaming, de location et d’achat disponibles dans ton pays. Explore les sagas dans l’ordre de sortie ou plonge dans la filmographie de ton réalisateur préféré.\n\nFAIS VIVRE TA COLLECTION\nDonne une note sur cinq, réagis à un épisode avec un emoji et découvre le temps passé devant tes séries. Débloque des cartes à collectionner au fil de tes séances. Ajoute tes amis, découvre ce qu’ils regardent et envoie-leur tes coups de cœur avec un petit mot.\n\nGARDE TON HISTORIQUE\nImporte tes données TV Time ou Trakt avec les dates de visionnage. Ton historique est enregistré sur ton iPhone et sauvegardé sur ton compte. Tu peux supprimer ton compte dans les réglages.\n\nDonnées et images fournies par TMDB. Ce produit utilise TMDB et ses API sans être approuvé ni certifié par TMDB. Disponibilités fournies par JustWatch.",
+        "keywords": [
+          "épisode",
+          "calendrier",
+          "cinéma",
+          "streaming",
+          "liste",
+          "rappel",
+          "saison",
+          "sorties",
+          "amis",
+          "notes",
+          "collection",
+          "télévision"
+        ],
+        "promoText": "Tu en étais où, déjà ? Retrouve le prochain épisode, coche tes films vus et reçois un rappel le jour de la sortie.",
+        "marketingUrl": "https://showframe.vercel.app",
+        "supportUrl": "https://showframe.vercel.app/support",
+        "privacyPolicyUrl": "https://showframe.vercel.app/privacy"
+      },
+      "es-ES": {
+        "title": "PlotPup",
+        "subtitle": "Tus películas y series",
+        "description": "Una serie a medias, tres películas pendientes y un episodio que sale el viernes. PlotPup te ayuda a llevar la cuenta.\n\nRETOMA TUS SERIES\nEncuentra el siguiente episodio de cada serie y márcalo como visto con un toque. Si has visto una temporada entera, márcala de una vez. Consulta los próximos estrenos en el calendario y elige a qué hora quieres recibir los avisos.\n\nELIGE QUÉ VER ESTA NOCHE\nGuarda películas para más tarde y consulta dónde verlas en streaming, alquilarlas o comprarlas en tu país. Descubre sagas por orden de estreno o recorre la filmografía de tu director favorito.\n\nCREA TU COLECCIÓN\nPuntúa películas y series con hasta cinco estrellas, reacciona a cada episodio con un emoji y descubre cuánto tiempo has pasado viendo series. Desbloquea cartas coleccionables, descubre qué ven tus amigos y envíales recomendaciones con un mensaje.\n\nCONSERVA TU HISTORIAL\nImporta tus datos de TV Time o Trakt con las fechas originales. Tu historial se guarda en el iPhone y se respalda en tu cuenta. Puedes eliminar tu cuenta desde los ajustes.\n\nDatos e imágenes de TMDB. Este producto utiliza TMDB y sus API sin contar con el aval ni la certificación de TMDB. Disponibilidad facilitada por JustWatch.",
+        "keywords": [
+          "cine",
+          "episodio",
+          "capítulo",
+          "temporada",
+          "calendario",
+          "estrenos",
+          "lista",
+          "streaming",
+          "amigos",
+          "recordatorio",
+          "colección"
+        ],
+        "promoText": "¿Por qué episodio ibas? Retoma tus series, apunta las películas que quieres ver y recibe un aviso el día del estreno.",
+        "marketingUrl": "https://showframe.vercel.app",
+        "supportUrl": "https://showframe.vercel.app/support",
+        "privacyPolicyUrl": "https://showframe.vercel.app/privacy"
+      },
+      "de-DE": {
+        "title": "PlotPup",
+        "subtitle": "Filme und Serien im Blick",
+        "description": "Eine Serie angefangen, drei Filme vorgemerkt und am Freitag kommt eine neue Folge? Mit PlotPup behältst du den Überblick.\n\nSCHAU WEITER\nFinde die nächste Folge jeder Serie und markiere sie mit einem Tipp als gesehen. Du hast gleich eine ganze Staffel geschafft? Auch die kannst du auf einmal abhaken. Im Kalender siehst du, wann neue Folgen erscheinen. Die Uhrzeit für Erinnerungen bestimmst du selbst.\n\nFINDE DEINEN FILM FÜR HEUTE ABEND\nSetze Filme auf deine Merkliste und sieh nach, wo du sie in deinem Land streamen, leihen oder kaufen kannst. Entdecke Filmreihen in der Reihenfolge ihrer Veröffentlichung oder stöbere in Filmografien.\n\nBAUE DEINE SAMMLUNG AUF\nVergib bis zu fünf Sterne, reagiere mit Emojis auf Folgen und entdecke, wie viel Zeit du mit deinen Serien verbracht hast. Schalte Sammelkarten frei, sieh nach, was deine Freunde schauen, und schicke ihnen persönliche Empfehlungen.\n\nBEHALTE DEINEN VERLAUF\nImportiere deinen Verlauf aus TV Time oder Trakt samt Originaldaten. Dein Verlauf wird auf dem iPhone gespeichert und in deinem Konto gesichert. Du kannst dein Konto in den Einstellungen löschen.\n\nDaten und Bilder von TMDB. Dieses Produkt nutzt TMDB und dessen APIs und wird von TMDB weder unterstützt noch zertifiziert. Angaben zur Verfügbarkeit von JustWatch.",
+        "keywords": [
+          "Folgen",
+          "Staffeln",
+          "Merkliste",
+          "Streaming",
+          "Kalender",
+          "Kino",
+          "Erinnerung",
+          "Sammlung",
+          "Freunde",
+          "Bewertung",
+          "TV"
+        ],
+        "promoText": "Wo warst du noch mal? Finde die nächste Folge, merke dir Filme vor und lass dich am Erscheinungstag erinnern.",
+        "marketingUrl": "https://showframe.vercel.app",
+        "supportUrl": "https://showframe.vercel.app/support",
+        "privacyPolicyUrl": "https://showframe.vercel.app/privacy"
+      },
+      "it": {
+        "title": "PlotPup",
+        "subtitle": "Film e serie da seguire",
+        "description": "Una serie iniziata, tre film da vedere e un nuovo episodio in arrivo venerdì? PlotPup tiene il conto per te.\n\nRIPRENDI DA DOVE ERI\nTrova il prossimo episodio di ogni serie e segnalo come visto con un tocco. Hai finito una stagione intera? Puoi segnarla tutta in una volta. Consulta il calendario delle uscite e scegli a che ora ricevere i promemoria.\n\nSCEGLI IL FILM DI STASERA\nMetti in lista i film che vuoi vedere e scopri dove guardarli in streaming, noleggiarli o acquistarli nel tuo Paese. Esplora le saghe in ordine di uscita o sfoglia la filmografia del tuo regista preferito.\n\nCREA LA TUA COLLEZIONE\nDai un voto da una a cinque stelle, reagisci a ogni episodio con un’emoji e scopri quanto tempo hai passato a guardare le tue serie. Sblocca carte da collezionare, scopri cosa guardano i tuoi amici e invia consigli con un messaggio personale.\n\nCONSERVA LA CRONOLOGIA\nImporta i dati di TV Time o Trakt con le date di visione originali. La cronologia viene salvata sull’iPhone e nel tuo account. Puoi eliminare il tuo account dalle impostazioni.\n\nDati e immagini di TMDB. Questo prodotto utilizza TMDB e le sue API senza essere approvato o certificato da TMDB. Informazioni sulla disponibilità fornite da JustWatch.",
+        "keywords": [
+          "episodi",
+          "stagioni",
+          "calendario",
+          "cinema",
+          "streaming",
+          "lista",
+          "puntate",
+          "promemoria",
+          "amici",
+          "uscite",
+          "collezione",
+          "tv"
+        ],
+        "promoText": "A che episodio eri? Riprendi le tue serie, salva i film da vedere e ricevi un promemoria il giorno in cui esce una nuova puntata.",
+        "marketingUrl": "https://showframe.vercel.app",
+        "supportUrl": "https://showframe.vercel.app/support",
+        "privacyPolicyUrl": "https://showframe.vercel.app/privacy"
       }
     }
   }
