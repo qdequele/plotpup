@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="-21 -37 196 196" fill="#fff5df" stroke="#382022" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+ <g class="head">
+ <path class="ear left" fill="#71382a" d="M56 35C39 7 13 23 5 56Q0 88 34 78Z"/>
+ <path class="ear right" fill="#71382a" d="M97 31C112 7 139 24 147 61Q151 89 117 79Z"/>
+ <path d="M27 67Q31 20 73 21Q123 16 127 72C141 114 99 114 78 114Q9 118 27 67Z"/>
+ <path d="M83 23Q118 24 124 64Q122 83 105 81Q83 81 87 57Q90 38 83 23" fill="#d97839" stroke="none"/>
+ <path d="M63 24q-6-11 0-11l10 7Q76 4 82 9l2 12" fill="#fff5df"/>
+
+ <path stroke="#ff9d87" stroke-width="6" d="M39 76l7 1m61-1 7-1"/>
+ <path class="tongue" fill="#ff7971" d="M67 83Q70 107 80 101Q87 98 86 83Z"/>
+ <path fill="#382022" d="M66 70Q76 66 86 70Q88 74 76 81Q64 75 66 70Z"/>
+ <path d="M58 81Q64 92 76 81Q88 92 94 81"/>
+ </g>
+ <g class="eyes" fill="#382022"><ellipse cx="54" cy="61" rx="4" ry="6"/><ellipse cx="99" cy="61" rx="4" ry="6"/></g></svg>

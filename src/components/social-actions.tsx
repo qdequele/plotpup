@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 import { router } from 'expo-router';
 import { View } from 'react-native';
 
@@ -33,7 +34,7 @@ export function SocialActions({ title, favorite }: { title: TitleRef; favorite: 
       {favorite !== null ? (
         <FavoriteButton kind={title.kind === 'tv' ? 'show' : 'movie'} id={title.tmdb_id} favorite={favorite} />
       ) : null}
-      {session ? <Button style={{ flex: 1 }} kind="ghost" icon="send" title="Recommend" onPress={recommend} /> : null}
+      {session ? <Button style={{ flex: 1 }} kind="ghost" icon="send" title={tr("Recommend")} onPress={recommend} /> : null}
     </View>
   );
 }

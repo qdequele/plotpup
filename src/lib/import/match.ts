@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 /**
  * Finds each imported title in the Meilisearch catalogue, so it gets its TMDB id:
  *
@@ -124,7 +125,7 @@ export async function matchImport(data: ImportData, progress: Progress = () => {
   const showIds = new Map<string, Hit>(); // show key → catalogue hit
 
   // ---------- Shows ----------
-  progress('Finding shows', 0, data.shows.length);
+  progress(tr("Finding shows"), 0, data.shows.length);
   const byTmdb = data.shows.filter((s) => s.tmdbId);
   for (const h of (await lookup('tv', 'tmdb_id', byTmdb.map((s) => s.tmdbId!), SHOW_FIELDS)) ?? []) {
     if (!usable(h)) continue;
@@ -133,13 +134,13 @@ export async function matchImport(data: ImportData, progress: Progress = () => {
   const byTvdb = data.shows.filter((s) => !showIds.has(s.key) && s.tvdbId);
   if (byTvdb.length) {
     const hits = await lookup('tv', 'tvdb_id', byTvdb.map((s) => s.tvdbId!), SHOW_FIELDS);
-    if (hits === null) notes.push('The catalogue has no TVDB ids yet, so shows were matched by title.');
+    if (hits === null) notes.push(tr("The catalogue has no TVDB ids yet, so shows were matched by title."));
     for (const h of hits ?? []) {
       if (!usable(h)) continue;
       for (const s of byTvdb) if (s.tvdbId === h.tvdb_id) showIds.set(s.key, h);
     }
   }
-  progress('Finding shows', showIds.size, data.shows.length);
+  progress(tr("Finding shows"), showIds.size, data.shows.length);
 
   const maxSeason = new Map<string, number>();
   for (const e of data.episodes) if (e.season > (maxSeason.get(e.showKey) ?? 0)) maxSeason.set(e.showKey, e.season);
@@ -149,7 +150,7 @@ export async function matchImport(data: ImportData, progress: Progress = () => {
     const hit = bestHit(results[i], s.name, s.year, maxSeason.get(s.key));
     if (hit) showIds.set(s.key, hit);
   });
-  progress('Finding shows', data.shows.length, data.shows.length);
+  progress(tr("Finding shows"), data.shows.length, data.shows.length);
 
   // Two export entries can be the same show (by id and by name): keep one, the earliest follow.
   const shows = new Map<number, MatchedShow>();
@@ -169,7 +170,7 @@ export async function matchImport(data: ImportData, progress: Progress = () => {
   const episodeIds = new Map<string, number>(); // `${showId}|${season}|${number}` → episode id
   let done = 0;
   for (const part of chunk(watchedShowIds, 10)) {
-    progress('Reading episode lists', done, watchedShowIds.length);
+    progress(tr("Reading episode lists"), done, watchedShowIds.length);
     const r = await call<{ hits: { tmdb_id: number; seasons?: { season_number: number; episodes?: { id: number; episode_number: number }[] }[] }[] }>(
       '/indexes/titles/search',
       {
@@ -210,7 +211,7 @@ export async function matchImport(data: ImportData, progress: Progress = () => {
   }
 
   // ---------- Movies ----------
-  progress('Finding movies', 0, data.movies.length);
+  progress(tr("Finding movies"), 0, data.movies.length);
   const movieHits = new Map<string, Hit>();
   const mByTmdb = data.movies.filter((m) => m.tmdbId);
   for (const h of (await lookup('movie', 'tmdb_id', mByTmdb.map((m) => m.tmdbId!), MOVIE_FIELDS)) ?? []) {
@@ -230,7 +231,7 @@ export async function matchImport(data: ImportData, progress: Progress = () => {
     const hit = bestHit(mResults[i], m.name, m.year);
     if (hit) movieHits.set(m.key, hit);
   });
-  progress('Finding movies', data.movies.length, data.movies.length);
+  progress(tr("Finding movies"), data.movies.length, data.movies.length);
 
   const movies = new Map<number, MatchedMovie>();
   for (const m of data.movies) {

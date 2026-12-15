@@ -1,3 +1,4 @@
+import { tr, locale, countNoun as n } from '@/lib/i18n';
 import { useQuery } from '@tanstack/react-query';
 import { File } from 'expo-file-system';
 import { Stack, router } from 'expo-router';
@@ -21,7 +22,6 @@ type Phase =
   | { name: 'importing'; plan: ImportPlan; step: Step }
   | { name: 'done'; plan: ImportPlan; result: ImportResult };
 
-const n = (count: number, one: string, many = `${one}s`) => `${count.toLocaleString()} ${count === 1 ? one : many}`;
 const SOURCE = { tvtime: 'TV Time', trakt: 'Trakt' } as const;
 const MAX_LISTED = 30;
 
@@ -39,7 +39,7 @@ export default function ImportScreen() {
       mimeTypes: ['application/zip', 'text/csv', 'text/comma-separated-values', 'application/json'],
     });
     if (picked.canceled) return;
-    setPhase({ name: 'reading', step: { label: 'Reading the export', done: 0, total: 0 } });
+    setPhase({ name: 'reading', step: { label: tr("Reading the export"), done: 0, total: 0 } });
     try {
       await nextFrame();
       const files = await readExportFiles(picked.result.map((f) => ({ name: f.name, bytes: () => f.bytes() })));
@@ -48,18 +48,18 @@ export default function ImportScreen() {
       setPhase({ name: 'preview', plan });
     } catch (e) {
       setPhase({ name: 'idle' });
-      Alert.alert('Could not read this export', e instanceof Error ? e.message : String(e));
+      Alert.alert(tr("Could not read this export"), e instanceof Error ? e.message : String(e));
     }
   };
 
   const start = async (plan: ImportPlan) => {
-    setPhase({ name: 'importing', plan, step: { label: 'Starting', done: 0, total: 0 } });
+    setPhase({ name: 'importing', plan, step: { label: tr("Starting"), done: 0, total: 0 } });
     try {
       const result = await applyImport(plan, (label, done, total) => setPhase({ name: 'importing', plan, step: { label, done, total } }));
       setPhase({ name: 'done', plan, result });
     } catch (e) {
       setPhase({ name: 'preview', plan });
-      Alert.alert('Import stopped', `${e instanceof Error ? e.message : String(e)}\n\nWhat was added so far stays; importing again skips it.`);
+      Alert.alert(tr("Import stopped"), tr("{0}\n\nWhat was added so far stays; importing again skips it.", e instanceof Error ? e.message : String(e)));
     } finally {
       invalidateDb(); // re-read the library and upload the changes
     }
@@ -67,7 +67,7 @@ export default function ImportScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Stack.Screen options={{ title: 'Import history', gestureEnabled: !busy, headerBackVisible: !busy }} />
+      <Stack.Screen options={{ title: tr("Import history"), gestureEnabled: !busy, headerBackVisible: !busy }} />
       {phase.name === 'idle' ? <Intro onChoose={choose} /> : null}
       {phase.name === 'reading' || phase.name === 'importing' ? <Working step={phase.step} /> : null}
       {phase.name === 'preview' ? <Preview plan={phase.plan} onImport={() => start(phase.plan)} onChoose={choose} /> : null}
@@ -80,23 +80,22 @@ function Intro({ onChoose }: { onChoose: () => void }) {
   return (
     <>
       <View style={styles.group}>
-        <T variant="section">Bring your history</T>
+        <T variant="section">{tr("Bring your history")}</T>
         <T>
-          Moving from TV Time or Trakt? Import the shows you follow, every episode you watched and your movies, with the dates
-          you watched them.
+          {tr("Moving from TV Time or Trakt? Import the shows you follow, every episode you watched and your movies, with the dates you watched them.")}
         </T>
       </View>
       <View style={styles.group}>
         <T variant="label">TV Time</T>
-        <T variant="caption">The zip TV Time sends when you request a copy of your data. Pick the zip, or the CSV files inside it.</T>
+        <T variant="caption">{tr("The zip TV Time sends when you request a copy of your data. Pick the zip, or the CSV files inside it.")}</T>
       </View>
       <View style={styles.group}>
         <T variant="label">Trakt</T>
-        <T variant="caption">The zip from Trakt&apos;s data export, or the JSON files of your history, watched list and watchlist.</T>
+        <T variant="caption">{tr("The zip from Trakt's data export, or the JSON files of your history, watched list and watchlist.")}</T>
       </View>
-      <Button title="Choose export" icon="plus" onPress={onChoose} />
+      <Button title={tr("Choose export")} icon="plus" onPress={onChoose} />
       <T variant="caption">
-        Nothing is replaced: what you already track here stays as it is. You see what was found before anything is added.
+        {tr("Nothing is replaced: what you already track here stays as it is. You see what was found before anything is added.")}
       </T>
     </>
   );
@@ -108,10 +107,10 @@ function Working({ step }: { step: Step }) {
       <ActivityIndicator color={Colors.accent} />
       <T>
         {step.label}
-        {step.total > 0 ? ` · ${step.done.toLocaleString()} of ${step.total.toLocaleString()}` : '…'}
+        {step.total > 0 ? tr(" · {0} of {1}", step.done.toLocaleString(locale()), step.total.toLocaleString(locale())) : '…'}
       </T>
       {step.total > 0 ? <ProgressBar value={step.done / step.total} style={{ alignSelf: 'stretch' }} /> : null}
-      <T variant="caption">Keep Showframe open until this finishes.</T>
+      <T variant="caption">{tr("Keep PlotPup open until this finishes.")}</T>
     </View>
   );
 }
@@ -121,7 +120,7 @@ function Counts({ items }: { items: [string, number][] }) {
     <View style={styles.counts}>
       {items.map(([label, value]) => (
         <View key={label} style={styles.count}>
-          <T variant="title">{value.toLocaleString()}</T>
+          <T variant="title">{value.toLocaleString(locale())}</T>
           <T variant="caption">{label}</T>
         </View>
       ))}
@@ -140,7 +139,7 @@ function List({ title, names }: { title: string; names: string[] }) {
           {name}
         </T>
       ))}
-      {more > 0 ? <T variant="caption">and {n(more, 'other')}</T> : null}
+      {more > 0 ? <T variant="caption">{tr("and")} {n(more, 'other')}</T> : null}
     </View>
   );
 }
@@ -152,38 +151,38 @@ function Preview({ plan, onImport, onChoose }: { plan: ImportPlan; onImport: () 
   return (
     <>
       <View style={styles.group}>
-        <T variant="section">{SOURCE[plan.source]} export</T>
+        <T variant="section">{SOURCE[plan.source]} {tr("export")}</T>
         <T variant="caption">
-          Found {n(plan.found.shows, 'show')}, {n(plan.found.episodes, 'watched episode')} and {n(plan.found.movies, 'movie')}.
+          {tr("Found")} {n(plan.found.shows, 'show')}, {n(plan.found.episodes, 'watched episode')} {tr("and")} {n(plan.found.movies, 'movie')}.
         </T>
       </View>
       <View style={styles.group}>
-        <T variant="label">Ready to import</T>
-        <Counts items={[['shows', plan.shows.length], ['episodes', plan.episodes.length], ['movies', plan.movies.length]]} />
+        <T variant="label">{tr("Ready to import")}</T>
+        <Counts items={[[tr("shows"), plan.shows.length], [tr("episodes"), plan.episodes.length], [tr("movies"), plan.movies.length]]} />
       </View>
       {skipped > 0 || plan.unmatchedEpisodes > 0 ? (
         <View style={styles.group}>
-          <T variant="label">Not found in the catalogue</T>
+          <T variant="label">{tr("Not found in the catalogue")}</T>
           <T variant="caption">
             {[
               plan.unmatchedShows.length ? `${n(plan.unmatchedShows.length, 'show')} (${n(unmatchedShowEpisodes, 'episode')})` : null,
               plan.unmatchedMovies.length ? n(plan.unmatchedMovies.length, 'movie') : null,
-              plan.unmatchedEpisodes ? `${n(plan.unmatchedEpisodes, 'episode')} of shows that were found` : null,
+              plan.unmatchedEpisodes ? tr("{0} of shows that were found", n(plan.unmatchedEpisodes, 'episode')) : null,
             ]
               .filter(Boolean)
               .join(', ')}{' '}
-            will be left out. You can add them by hand later.
+            {tr("will be left out. You can add them by hand later.")}
           </T>
         </View>
       ) : null}
       <List
-        title="Shows left out"
+        title={tr("Shows left out")}
         names={plan.unmatchedShows.map((s) => `${s.name}${s.year ? ` (${s.year})` : ''}${s.episodes ? ` · ${n(s.episodes, 'episode')}` : ''}`)}
       />
-      <List title="Movies left out" names={plan.unmatchedMovies.map((m) => `${m.name}${m.year ? ` (${m.year})` : ''}`)} />
-      <List title="Notes" names={plan.notes} />
-      <Button title="Import" icon="check" onPress={onImport} disabled={nothing} />
-      <Button title="Choose another file" kind="ghost" onPress={onChoose} />
+      <List title={tr("Movies left out")} names={plan.unmatchedMovies.map((m) => `${m.name}${m.year ? ` (${m.year})` : ''}`)} />
+      <List title={tr("Notes")} names={plan.notes} />
+      <Button title={tr("Import")} icon="check" onPress={onImport} disabled={nothing} />
+      <Button title={tr("Choose another file")} kind="ghost" onPress={onChoose} />
     </>
   );
 }
@@ -199,33 +198,33 @@ function Done({ plan, result }: { plan: ImportPlan; result: ImportResult }) {
   return (
     <>
       <View style={styles.group}>
-        <T variant="section">Imported from {SOURCE[plan.source]}</T>
-        <Counts items={[['shows', result.showsAdded], ['episodes', result.episodesAdded], ['movies', result.moviesAdded]]} />
-        {result.alreadyThere > 0 ? <T variant="caption">{n(result.alreadyThere, 'item')} you already had here were kept as they were.</T> : null}
+        <T variant="section">{tr("Imported from")} {SOURCE[plan.source]}</T>
+        <Counts items={[[tr("shows"), result.showsAdded], [tr("episodes"), result.episodesAdded], [tr("movies"), result.moviesAdded]]} />
+        {result.alreadyThere > 0 ? <T variant="caption">{n(result.alreadyThere, 'item')} {tr("you already had here were kept as they were.")}</T> : null}
         {result.failedShows.length > 0 ? (
           <T variant="caption" color={Colors.danger}>
-            Could not load {result.failedShows.join(', ')} from the catalogue: their episodes were left out. Importing again retries them.
+            {tr("Could not load")} {result.failedShows.join(', ')} {tr("from the catalogue: their episodes were left out. Importing again retries them.")}
           </T>
         ) : null}
       </View>
       {signedIn ? (
         <View style={styles.group}>
-          <T variant="label">Backup</T>
+          <T variant="label">{tr("Backup")}</T>
           <T variant="caption" color={Colors.text}>
             {status.running
-              ? 'Uploading to your account…'
+              ? tr("Uploading to your account…")
               : pending.data
-                ? `${n(pending.data, 'change')} waiting to upload.`
-                : 'Everything is saved to your account.'}
+                ? tr("{0} waiting to upload.", n(pending.data, 'change'))
+                : tr("Everything is saved to your account.")}
           </T>
           {status.error && !status.running ? (
             <T variant="caption" color={Colors.danger}>
-              Last sync failed: {status.error}
+              {tr("Last sync failed:")} {status.error}
             </T>
           ) : null}
         </View>
       ) : null}
-      <Button title="Done" onPress={() => router.back()} />
+      <Button title={tr("Done")} onPress={() => router.back()} />
     </>
   );
 }

@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 /**
  * Everything the app reads from or writes to Supabase.
  *
@@ -79,13 +80,13 @@ export const titleId = (kind: Kind, tmdbId: number) => `${kind}:${tmdbId}`;
 
 function me() {
   const id = getSession()?.user.id;
-  if (!id) throw new Error('Sign in first.');
+  if (!id) throw new Error(tr("Sign in first."));
   return id;
 }
 
 function check<T>({ data, error }: { data: T; error: { message: string; code?: string } | null }): T {
   if (error) {
-    if (error.code === '23505' && error.message.includes('username')) throw new Error('That username is already taken.');
+    if (error.code === '23505' && error.message.includes('username')) throw new Error(tr("That username is already taken."));
     throw new Error(error.message);
   }
   return data;
@@ -112,7 +113,7 @@ export async function verifyCode(email: string, token: string) {
 export async function verifyEmailLink(link: string) {
   const param = (name: string) => link.match(new RegExp(`[?&#]${name}=([^&#]+)`))?.[1];
   const token = param('token') ?? param('token_hash');
-  if (!token) throw new Error('That link has no sign-in token. Copy the whole link from the email.');
+  if (!token) throw new Error(tr("That link has no sign-in token. Copy the whole link from the email."));
   const type = param('type') === 'magiclink' ? 'magiclink' : param('type') === 'signup' ? 'signup' : 'email';
   const { error } = await supabase.auth.verifyOtp({ token_hash: decodeURIComponent(token), type });
   if (error) throw new Error(error.message);
@@ -137,10 +138,10 @@ export async function signInWithApple(): Promise<boolean> {
     if ((e as { code?: string }).code === 'ERR_REQUEST_CANCELED') return false;
     // Most often the phone isn't signed in to an Apple Account (always the case on a fresh simulator).
     throw new Error(
-      `Apple couldn't sign you in (${(e as Error).message}). Check that this iPhone is signed in to an Apple Account in Settings, or use your email.`
+      tr("Apple couldn't sign you in ({0}). Check that this iPhone is signed in to an Apple Account in Settings, or use your email.", (e as Error).message)
     );
   }
-  if (!credential.identityToken) throw new Error('Apple did not return a sign-in token. Try again.');
+  if (!credential.identityToken) throw new Error(tr("Apple did not return a sign-in token. Try again."));
   const { data, error } = await supabase.auth.signInWithIdToken({ provider: 'apple', token: credential.identityToken, nonce });
   if (error) throw new Error(error.message);
 
@@ -161,13 +162,13 @@ export async function signInWithPassword(email: string, password: string) {
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (!error) return;
   if (error.code === 'invalid_credentials')
-    throw new Error('Wrong email or password. If you never set a password, sign in with a code, then set one from your profile.');
+    throw new Error(tr("Wrong email or password. If you never set a password, sign in with a code, then set one from your profile."));
   throw new Error(error.message);
 }
 
 export async function setPassword(password: string) {
   const { error } = await supabase.auth.updateUser({ password });
-  if (error) throw new Error(error.code === 'same_password' ? 'That is already your password.' : error.message);
+  if (error) throw new Error(error.code === 'same_password' ? tr("That is already your password.") : error.message);
 }
 
 /** Signs this phone out even when offline; the server call only revokes the refresh token. */
@@ -392,7 +393,7 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 export function scheduleSync(delay = 1500) {
   if (!getSession()) return;
   clearTimeout(timer);
-  timer = setTimeout(() => syncNow().catch((e) => console.warn('Sync failed', e)), delay);
+  timer = setTimeout(() => syncNow().catch((e) => console.warn(tr("Sync failed"), e)), delay);
 }
 
 // ---------- Favourites set before they were stored on the phone ----------

@@ -1,8 +1,9 @@
-import { InstrumentSerif_400Regular_Italic } from '@expo-google-fonts/instrument-serif';
+import { refreshLanguage, useLanguage } from '@/lib/language';
+import { tr } from '@/lib/i18n';
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold } from '@expo-google-fonts/inter';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
-import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
+import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -21,13 +22,12 @@ import { supabaseConfigured, useSession } from '@/lib/supabase';
 import { refreshStaleShows } from '@/lib/sync';
 
 SplashScreen.preventAutoHideAsync();
-// The app is dark-only; make native chrome (tab bar, alerts, keyboard) match.
-Appearance.setColorScheme('dark');
+Appearance.setColorScheme('light');
 
 const theme = {
-  ...DarkTheme,
+  ...DefaultTheme,
   colors: {
-    ...DarkTheme.colors,
+    ...DefaultTheme.colors,
     background: Colors.background,
     card: Colors.background,
     primary: Colors.accent,
@@ -45,9 +45,9 @@ function useBackgroundRefresh() {
         .catch(() => {});
     };
     run();
-    scheduleReminderRefresh(); // the plan only covers the nearest days: top it up on every launch
     const sub = AppState.addEventListener('change', (state) => {
       if (state === 'active') {
+        refreshLanguage();
         run();
         invalidateDb(); // the date may have changed: new episodes are now "aired"
       }
@@ -81,7 +81,6 @@ function RootStack() {
   const onboarding = access.open && !onboarded;
   // A font that fails to load falls back to the system font: never keep the splash up for it.
   const [fontsLoaded, fontError] = useFonts({
-    InstrumentSerif_400Regular_Italic,
     Inter_400Regular,
     Inter_500Medium,
     Inter_600SemiBold,
@@ -110,25 +109,25 @@ function RootStack() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="show/[id]" options={{ headerTransparent: true, headerStyle: { backgroundColor: 'transparent' }, title: '', scrollEdgeEffects: { top: 'hidden' } }} />
         <Stack.Screen name="movie/[id]" options={{ headerTransparent: true, headerStyle: { backgroundColor: 'transparent' }, title: '', scrollEdgeEffects: { top: 'hidden' } }} />
-        <Stack.Screen name="settings" options={{ presentation: 'modal', title: 'Settings' }} />
-        <Stack.Screen name="profile-edit" options={{ presentation: 'modal', title: 'Edit profile' }} />
-        <Stack.Screen name="password" options={{ presentation: 'modal', title: 'Password' }} />
-        <Stack.Screen name="recommend" options={{ presentation: 'modal', title: 'Recommend' }} />
+        <Stack.Screen name="settings" options={{ presentation: 'modal', title: tr("Settings") }} />
+        <Stack.Screen name="profile-edit" options={{ presentation: 'modal', title: tr("Edit profile") }} />
+        <Stack.Screen name="password" options={{ presentation: 'modal', title: tr("Password") }} />
+        <Stack.Screen name="recommend" options={{ presentation: 'modal', title: tr("Recommend") }} />
         <Stack.Screen name="u/[username]" options={{ title: '' }} />
-        <Stack.Screen name="friends" options={{ title: 'Friends' }} />
-        <Stack.Screen name="inbox" options={{ title: 'Recommendations' }} />
-        <Stack.Screen name="bulk-seen" options={{ title: 'Already seen' }} />
+        <Stack.Screen name="friends" options={{ title: tr("Friends") }} />
+        <Stack.Screen name="inbox" options={{ title: tr("Recommendations") }} />
+        <Stack.Screen name="bulk-seen" options={{ title: tr("Already seen") }} />
         <Stack.Screen name="list/[id]" options={{ title: '' }} />
-        <Stack.Screen name="import" options={{ presentation: 'modal', title: 'Import history' }} />
-        <Stack.Screen name="cards" options={{ title: 'Cards' }} />
+        <Stack.Screen name="import" options={{ presentation: 'modal', title: tr("Import history") }} />
+        <Stack.Screen name="cards" options={{ title: tr("Cards") }} />
         <Stack.Screen name="card/[id]" options={{ presentation: 'modal', title: '' }} />
-        <Stack.Screen name="country" options={{ presentation: 'modal', title: 'Country' }} />
+        <Stack.Screen name="country" options={{ presentation: 'modal', title: tr("Country") }} />
       </Stack.Protected>
       <Stack.Protected guard={onboarding}>
-        <Stack.Screen name="onboarding" options={{ title: 'What have you seen?', gestureEnabled: false }} />
+        <Stack.Screen name="onboarding" options={{ title: tr('What have you seen?'), gestureEnabled: false }} />
       </Stack.Protected>
       <Stack.Protected guard={!access.open}>
-        <Stack.Screen name="sign-in" options={{ title: 'Sign in', gestureEnabled: false }} />
+        <Stack.Screen name="sign-in" options={{ title: tr('Sign in'), gestureEnabled: false }} />
       </Stack.Protected>
     </Stack>
   );
@@ -139,7 +138,7 @@ function useHistorySync() {
   const { session } = useSession();
   const userId = session?.user.id;
   useEffect(() => {
-    if (userId) syncNow().catch((e) => console.warn('Sync failed', e));
+    if (userId) syncNow().catch((e) => console.warn(tr("Sync failed"), e));
   }, [userId]);
 }
 
@@ -147,6 +146,8 @@ function useHistorySync() {
 export const unstable_settings = { anchor: '(tabs)' };
 
 export default function RootLayout() {
+  const language = useLanguage();
+  useEffect(() => { scheduleReminderRefresh(); }, [language]);
   useBackgroundRefresh();
   useHistorySync();
 
@@ -154,9 +155,9 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <QueryClientProvider client={queryClient}>
         <ThemeProvider value={theme}>
-          <StatusBar style="light" />
-          <RootStack />
-          <TitleActionsSheet />
+          <StatusBar style="dark" />
+          <RootStack key={language} />
+          <TitleActionsSheet key={`actions-${language}`} />
         </ThemeProvider>
       </QueryClientProvider>
     </GestureHandlerRootView>

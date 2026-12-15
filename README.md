@@ -1,4 +1,4 @@
-# Showframe
+# PlotPup
 
 A personal TV show and movie tracker for iOS and Android: follow shows, tick off episodes,
 see what's next and what's airing soon, keep a movie watchlist, and count the hours.
@@ -7,6 +7,12 @@ Built with Expo (SDK 58, React Native, TypeScript). Show and movie data comes fr
 [TMDB](https://www.themoviedb.org/), copied into Meilisearch by an import script: the app itself
 never calls TMDB and needs no TMDB key. What you track is stored on the device in SQLite, and your
 account, friends and public profile live in Supabase.
+
+## Languages
+
+The app and website support English, French, Spanish, German and Italian. The app uses the
+first supported device language and falls back to English. A choice on the sign-in screen
+or in Settings stays on that device. Catalogue text uses the language of the search index.
 
 ## Features
 
@@ -61,13 +67,10 @@ Providers → Apple, with `com.qdequele.Cinemax` under Client IDs; no secret key
 from the app), and a build from your Mac after the capability was added, so Expo can add Sign in with
 Apple to the App ID and the provisioning profile (see TestFlight below).
 
-The app was called Cinemax until its App Store launch (CINEMAX is an HBO trademark). The app, the GitHub
-repository (`qdequele/showframe`), the Supabase project, the EAS project (`@qdequele/showframe`, which
-replaced `@qdequele/Cinemax` on 2026-12-11 because expo.dev can't rename a slug) and the App Store listing
-(`store.config.json`) are named Showframe. Three things keep the old name: the bundle identifier
-`com.qdequele.Cinemax` (Apple locks it once a build is uploaded), the `cinemax://` scheme (kept next to
-`showframe://` for old links) and the on-device database `cinemax.db` (renaming it would lose people's
-libraries).
+The GitHub repository is [qdequele/plotpup](https://github.com/qdequele/plotpup). The Supabase and EAS
+projects retain their Showframe identifiers. Keep the Apple bundle ID `com.qdequele.Cinemax`, the
+`cinemax://` and `showframe://` URL schemes, and the SQLite filename `cinemax.db` for existing installs,
+links and watch histories.
 
 The website (landing page, privacy policy and help, linked from the App Store listing and Settings → About) is
 in `website/`; the App Store listing, privacy answers and review notes are in `store/app-store.md`.
@@ -129,7 +132,7 @@ Set `MEILI_HOST`, `MEILI_ADMIN_KEY` and `TMDB_API_KEY` in `.env` (see `.env.exam
 - **It leaves some titles out:** adult titles, and titles with neither a poster nor a summary.
 - **Stay current:** after a full import, run `--changes` once a day. On a machine without the saved
   progress, use `--changes 2` to look back a fixed number of days.
-- **A title the app can't open** ("not in the Showframe catalogue yet") was left out by the mode you
+- **A title the app can't open** ("not in the PlotPup catalogue yet") was left out by the mode you
   ran: the popular modes load only part of TMDB. The full import loads everything.
 - **Updates on GitHub:** `.github/workflows/search-index-changes.yml` runs `--changes 2` every day at
   06:30 UTC, and `--lists` every 6 hours. You can also start it by hand from the Actions tab and

@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 /**
  * Turns picked files into an ImportData: a zip is opened in memory (only its CSV and JSON entries are
  * read), loose CSV or JSON files are read as they are. Then the right parser is chosen from the content.
@@ -29,8 +30,8 @@ export async function readExportFiles(picked: PickedFile[]): Promise<ExportFile[
 }
 
 export function parseExport(files: ExportFile[]): ImportData {
-  if (files.length === 0) throw new Error('No CSV or JSON files found. Pick the zip TV Time or Trakt sent you, or the files inside it.');
+  if (files.length === 0) throw new Error(tr("No CSV or JSON files found. Pick the zip TV Time or Trakt sent you, or the files inside it."));
   if (isTvTimeExport(files)) return parseTvTime(files);
   if (isTraktExport(files)) return parseTrakt(files);
-  throw new Error('These files do not look like a TV Time or Trakt export.');
+  throw new Error(tr("These files do not look like a TV Time or Trakt export."));
 }

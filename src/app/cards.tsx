@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 /**
  * The card collection: every card by set, earned ones in colour and locked ones with how far along you are.
  * With `user`, someone else's collection from their public profile (earned cards only).
@@ -42,12 +43,12 @@ export default function CardsScreen() {
 
   return (
     <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + Spacing.xxl }}>
-      <Stack.Screen options={{ title: user ? `@${user}’s cards` : 'Cards' }} />
+      <Stack.Screen options={{ title: user ? tr("@{0}’s cards", user) : tr("Cards") }} />
 
       <View style={styles.header}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: Spacing.sm }}>
           <T style={styles.count}>{earned.length}</T>
-          <T variant="caption">{user ? (earned.length === 1 ? 'card collected' : 'cards collected') : `of ${cards.length} collected`}</T>
+          <T variant="caption">{user ? (earned.length === 1 ? tr("card collected") : tr("cards collected")) : tr("of {0} collected", cards.length)}</T>
         </View>
         <View style={styles.rarities}>
           {counts.map(({ r, n }) => (
@@ -62,13 +63,13 @@ export default function CardsScreen() {
         {!user ? (
           <T variant="caption">
             {mine.streak.current > 0
-              ? `Current streak: ${mine.streak.current} ${mine.streak.current === 1 ? 'day' : 'days'} · best ${mine.streak.best}`
-              : `Watch something today to start a streak${mine.streak.best ? ` · best ${mine.streak.best} days` : ''}.`}
+              ? tr("Current streak: {0} {1} · best {2}", mine.streak.current, mine.streak.current === 1 ? tr("day") : tr("days"), mine.streak.best)
+              : tr("Watch something today to start a streak{0}.", mine.streak.best ? tr(" · best {0} days", mine.streak.best) : '')}
           </T>
         ) : null}
       </View>
 
-      {user && earned.length === 0 ? <EmptyState icon="badge" title="No cards yet" message={`@${user} hasn’t collected a card yet.`} /> : null}
+      {user && earned.length === 0 ? <EmptyState icon="badge" title={tr("No cards yet")} message={tr("@{0} hasn’t collected a card yet.", user)} /> : null}
 
       {FAMILIES.map((f) => {
         const set = cards.filter((c) => c.family === f.key);
@@ -90,7 +91,7 @@ export default function CardsScreen() {
                   <BadgeCard face={c} width={cardWidth} earnedAt={c.earnedAt} locked={c.earnedAt === null} shine={false} />
                   {c.earnedAt === null ? (
                     <T variant="caption" numberOfLines={1} style={{ fontSize: 11 }}>
-                      {progressLabel(c).replace('Best run: ', '')}
+                      {progressLabel(c).replace(tr("Best run: "), '')}
                     </T>
                   ) : null}
                 </Pressable>

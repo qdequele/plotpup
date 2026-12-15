@@ -1,3 +1,4 @@
+import { tr, locale } from '@/lib/i18n';
 /**
  * Episode reminders: local notifications scheduled on the device from the air dates in SQLite.
  * No server is involved — every time the library changes (follow, unfollow, archive, a metadata
@@ -58,7 +59,7 @@ export function formatReminderTime(time: string) {
   const [h, m] = time.split(':').map(Number);
   const d = new Date();
   d.setHours(h, m, 0, 0);
-  return d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  return d.toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' });
 }
 
 // ---------- Permission ----------
@@ -92,7 +93,7 @@ async function ensureChannel() {
   // Android 13+ shows the permission prompt only once a channel exists.
   if (Platform.OS !== 'android') return;
   await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
-    name: 'New episodes',
+    name: tr("New episodes"),
     importance: AndroidImportance.DEFAULT,
   });
 }
@@ -118,9 +119,9 @@ export async function offerEpisodeReminders() {
   if (!remindersSupported || getSetting(KEYS.enabled) !== undefined || getSetting(KEYS.offered)) return;
   setSetting(KEYS.offered, '1');
   if ((await getPermissionState()) === 'denied') return;
-  Alert.alert('Know when new episodes air?', 'Showframe can remind you on the day a new episode of a show you follow comes out.', [
-    { text: 'Not now', style: 'cancel' },
-    { text: 'Remind me', onPress: () => void enableEpisodeReminders() },
+  Alert.alert(tr("Know when new episodes air?"), tr("PlotPup can remind you on the day a new episode of a show you follow comes out."), [
+    { text: tr("Not now"), style: 'cancel' },
+    { text: tr("Remind me"), onPress: () => void enableEpisodeReminders() },
   ]);
 }
 
@@ -148,8 +149,8 @@ function hash(text: string) {
 }
 
 function joinNames(names: string[]) {
-  if (names.length <= 3) return names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
-  return `${names.slice(0, 2).join(', ')} and ${names.length - 2} more`;
+  if (names.length <= 3) return names.length === 1 ? names[0] : tr("{0} and {1}", names.slice(0, -1).join(', '), names.at(-1));
+  return tr("{0} and {1} more", names.slice(0, 2).join(', '), names.length - 2);
 }
 
 /** One notification for every episode of one day. */
@@ -162,12 +163,12 @@ function describe(episodes: EpisodeDue[], day: ReminderDay): Planned['content'] 
     const code = episodeCode(first.season, first.number);
     const body =
       episodes.length === 1
-        ? `${code}${first.ep_name ? ` · ${first.ep_name}` : ''} ${day === 'air' ? 'airs today' : 'aired yesterday'}.`
-        : `${episodes.length} new episodes ${day === 'air' ? 'air today' : 'aired yesterday'}, starting with ${code}.`;
+        ? `${code}${first.ep_name ? ` · ${first.ep_name}` : ''} ${day === 'air' ? tr("airs today") : tr("aired yesterday")}.`
+        : tr("{0} new episodes {1}, starting with {2}.", episodes.length, day === 'air' ? tr("air today") : locale() === "en" ? "aired yesterday" : tr("yesterday (plural)"), code);
     return { title: showName, body, data: { url: `/show/${showId}` } };
   }
   return {
-    title: day === 'air' ? 'New episodes today' : 'New episodes out',
+    title: day === 'air' ? tr("New episodes today") : tr("New episodes out"),
     body: `${joinNames(shows.map(([, name]) => name))}.`,
     data: { url: '/' }, // Watch next lists them all
   };
@@ -290,7 +291,7 @@ export function useReminderLinks(ready: boolean) {
  * way as real ones, so the tap-to-open path can be tried without waiting for an air date.
  */
 export async function sendTestReminder(seconds = 5): Promise<string> {
-  if (!(await enableEpisodeReminders())) throw new Error('Notifications are not allowed for Showframe.');
+  if (!(await enableEpisodeReminders())) throw new Error(tr("Notifications are not allowed for PlotPup."));
   const ep = await db.getFirstAsync<EpisodeDue>(
     `SELECT e.show_id, s.name AS show_name, e.season, e.number, e.name AS ep_name, e.air_date
      FROM episodes e JOIN shows s ON s.id = e.show_id
@@ -299,7 +300,7 @@ export async function sendTestReminder(seconds = 5): Promise<string> {
     todayISO(),
     todayISO()
   );
-  if (!ep) throw new Error('Follow a show first.');
+  if (!ep) throw new Error(tr("Follow a show first."));
   await Notifications.scheduleNotificationAsync({
     identifier: `test:${Date.now()}`,
     content: describe([ep], 'air'),

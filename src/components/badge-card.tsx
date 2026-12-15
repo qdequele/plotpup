@@ -1,3 +1,4 @@
+import { tr, locale } from '@/lib/i18n';
 /**
  * A collectible card: the face of a badge (see lib/badges.ts), drawn at any width with a 5:7 shape.
  * Wide cards (detail, share image) show everything; narrow ones (grids, rows) keep the art, title and rarity.
@@ -9,34 +10,40 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withTiming } from 'react-native-reanimated';
 
 import { Icon, Logo, T, Viewfinder, type IconName } from '@/components/ui';
-import { Colors, Fonts } from '@/constants/theme';
-import { cardNumber, RARITIES, type CardFace, type Family } from '@/lib/badges';
+import { Fonts } from '@/constants/theme';
+import { localizedFace, cardNumber, RARITIES, type CardFace, type Family } from '@/lib/badges';
 import { imageUrl } from '@/lib/tmdb';
+
+// Collectibles keep their own dark foil and light lettering.
+const Colors = {
+  text: '#FFF8E9', textSecondary: '#D6C7B7', textMuted: '#AD9E92',
+  border: '#574942', surface: '#251D1C',
+};
 
 export const CARD_RATIO = 1.4;
 
 const FAMILY: Record<Family, { label: string; icon: IconName }> = {
-  'time-tv': { label: 'Time on shows', icon: 'tv' },
-  'time-movie': { label: 'Time on movies', icon: 'film' },
-  streak: { label: 'Streak', icon: 'calendar' },
-  episodes: { label: 'Episodes', icon: 'tv' },
-  movies: { label: 'Movies', icon: 'popcorn' },
-  finished: { label: 'Shows finished', icon: 'checkCircle' },
-  rated: { label: 'Critic', icon: 'star' },
-  list: { label: 'List completed', icon: 'list' },
+  'time-tv': { get label() { return tr("Time on shows"); }, icon: 'tv' },
+  'time-movie': { get label() { return tr("Time on movies"); }, icon: 'film' },
+  streak: { get label() { return tr("Streak"); }, icon: 'calendar' },
+  episodes: { get label() { return tr("Episodes"); }, icon: 'tv' },
+  movies: { get label() { return tr("Movies"); }, icon: 'popcorn' },
+  finished: { get label() { return tr("Shows finished"); }, icon: 'checkCircle' },
+  rated: { get label() { return tr("Critic"); }, icon: 'star' },
+  list: { get label() { return tr("List completed"); }, icon: 'list' },
 };
 
 export const familyLabel = (f: Family) => FAMILY[f].label;
 
 /** Legendary cards get a holographic edge; the others a solid one in their rarity colour. */
-const HOLO = ['#C6F432', '#5EF0D2', '#6FB6FF', '#B98CFF', '#C6F432'] as const;
+const HOLO = ['#FFBC58', '#5EF0D2', '#6FB6FF', '#B98CFF', '#FFBC58'] as const;
 
 function formatEarned(ms: number) {
-  return new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).toUpperCase();
+  return new Date(ms).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' }).toUpperCase();
 }
 
 export function BadgeCard({
-  face,
+  face: rawFace,
   width,
   earnedAt,
   owner,
@@ -57,6 +64,7 @@ export function BadgeCard({
   const s = width / 300;
   const height = Math.round(width * CARD_RATIO);
   const compact = width < 190;
+  const face = localizedFace(rawFace);
   const rarity = RARITIES[face.rarity];
   const edge = locked ? Colors.border : rarity.color;
   const radius = 14 * s;
@@ -68,7 +76,7 @@ export function BadgeCard({
       style={{ width, height, borderRadius: radius, overflow: 'hidden' }}
       accessible
       accessibilityRole="image"
-      accessibilityLabel={`${face.title}, ${rarity.label} card${locked ? ', locked' : ''}`}>
+      accessibilityLabel={tr("{0}, {1} card{2}", face.title, rarity.label, locked ? tr(", locked") : '')}>
       {/* The edge */}
       {face.rarity === 'legendary' && !locked ? (
         <LinearGradient colors={HOLO} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
@@ -86,7 +94,7 @@ export function BadgeCard({
 
         {/* Header: brand and collector number */}
         <View style={styles.row}>
-          <T style={[styles.tiny, { fontSize: Math.max(7, 9 * s), letterSpacing: 2 * s }]}>SHOWFRAME</T>
+          <T style={[styles.tiny, { fontSize: Math.max(7, 9 * s), letterSpacing: 2 * s }]}>PLOTPUP</T>
           <T style={[styles.tiny, { fontSize: Math.max(7, 9 * s) }]}>{cardNumber(face.number)}</T>
         </View>
 
@@ -261,7 +269,7 @@ export function CardBack({ width }: { width: number }) {
       <LinearGradient colors={['#1F1F1F', '#0B0B0B']} style={StyleSheet.absoluteFill} />
       <View style={[StyleSheet.absoluteFill, { margin: 12 * s, borderWidth: 1, borderColor: Colors.border, borderRadius: 8 * s, alignItems: 'center', justifyContent: 'center', gap: 14 * s }]}>
         <Logo size={72 * s} />
-        <T style={[styles.tiny, { fontSize: 11 * s, letterSpacing: 4 * s, color: Colors.textSecondary }]}>SHOWFRAME</T>
+        <T style={[styles.tiny, { fontSize: 11 * s, letterSpacing: 4 * s, color: Colors.textSecondary }]}>PLOTPUP</T>
       </View>
     </View>
   );

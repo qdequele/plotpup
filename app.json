@@ -1,12 +1,12 @@
 {
   "expo": {
-    "name": "Showframe",
+    "name": "PlotPup",
     "slug": "showframe",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": ["showframe", "cinemax"],
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "light",
     "ios": {
       "icon": "./assets/expo.icon",
       "bundleIdentifier": "com.qdequele.Cinemax",
@@ -17,7 +17,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#101010",
+        "backgroundColor": "#FFBC58",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -33,7 +33,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#101010",
+          "backgroundColor": "#FFF8E9",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 96
         }
@@ -42,19 +42,19 @@
       [
         "expo-notifications",
         {
-          "color": "#C6F432",
+          "color": "#B3411B",
           "enableRemoteNotifications": false
         }
       ],
       "expo-apple-authentication",
       "expo-sharing",
-      "expo-localization"
+      ["expo-localization", { "supportedLocales": ["en", "fr", "es", "de", "it"] }]
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
     },
-    "backgroundColor": "#101010",
+    "backgroundColor": "#FFF8E9",
     "extra": {
       "eas": {
         "projectId": "079ff162-0370-4b21-957b-d2b96a167347"

@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 import { Stack, router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
@@ -25,7 +26,8 @@ export default function CountryScreen() {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const list = countries.data ?? [];
+    const list = (countries.data ?? []).map(c => ({ ...c, name: countryName(c.code, countries.data) }))
+      .sort((a, b) => a.name.localeCompare(b.name));
     return q ? list.filter((c) => c.name.toLowerCase().includes(q) || c.code.toLowerCase() === q) : list;
   }, [countries.data, query]);
 
@@ -53,16 +55,16 @@ export default function CountryScreen() {
           ListHeaderComponent={
             <View style={styles.header}>
               <T variant="caption" style={styles.inset}>
-                The streaming, rental and purchase services shown on title pages are the ones in this country.
+                {tr("The streaming, rental and purchase services shown on title pages are the ones in this country.")}
               </T>
               <Option
-                label={`Follow my phone (${countryName(phone, countries.data)})`}
-                hint="Your iPhone’s region, in Settings → General → Language & Region."
+                label={tr("Follow my phone ({0})", countryName(phone, countries.data))}
+                hint={tr("Your iPhone’s region, in Settings → General → Language & Region.")}
                 selected={followsPhone}
                 onPress={() => pick(null)}
               />
               <Field
-                placeholder="Search countries"
+                placeholder={tr("Search countries")}
                 value={query}
                 onChangeText={setQuery}
                 autoCorrect={false}

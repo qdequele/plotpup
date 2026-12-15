@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Showframe / 05 pistes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#171719;background:var(--paper);font:16px -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;transition:background .35s}
+h1,h2,h3,p{margin:0}button,a{color:inherit;text-decoration:none;font:inherit;cursor:pointer;background:none;border:0;padding:0;touch-action:manipulation}
+button:active{scale:.96}button:focus-visible,a:focus-visible{outline:3px solid #4285ff;outline-offset:3px}
+main{width:min(980px,96%);margin:auto;min-height:100svh;display:flex;align-items:center;justify-content:space-evenly;gap:25px;padding:24px 0}
+aside{width:345px}small,.mono{font:600 11px/1.3 "SFMono-Regular",Consolas,monospace;text-transform:uppercase;letter-spacing:1px}
+aside header,.brand,.line,footer,.row{display:flex;align-items:center;justify-content:space-between}
+aside header{padding-bottom:14px;border-bottom:1px solid #17171960}
+nav{display:flex;gap:8px;margin:22px 0 34px}
+nav a{width:56px;aspect-ratio:1;border-radius:15px;display:grid;place-items:center;position:relative;transition:transform .25s}
+nav a:hover{transform:translateY(-4px)}nav [aria-current=true]{outline:2px solid;outline-offset:3px}
+nav svg{width:82%}
+h1{font-size:clamp(50px,5vw,68px);letter-spacing:-.075em;line-height:1.12}
+aside p{line-height:1.48;font-size:17px;margin:14px 0 22px;letter-spacing:-.3px}
+aside b{display:block;font-size:14px;margin-bottom:26px}
+aside footer{border-top:1px solid #17171960;padding-top:16px}
+footer button{font-size:24px;width:42px;height:42px;border-radius:50%;border:1px solid}footer button:hover{background:#171719;color:white}
+footer div{display:flex;gap:6px}
+.phone{width:370px;flex-shrink:0;height:746px;position:relative;border:7px solid #171719;border-radius:47px;overflow:hidden;box-shadow:0 24px 50px -18px #13142b55,0 0 0 2px #ffffff90;isolation:isolate}
+.phone:after{content:'';position:absolute;bottom:7px;left:34%;width:32%;height:4px;background:currentColor;border-radius:10px}
+.status{display:flex;justify-content:space-between;align-items:center;padding:13px 26px 0;font:bold 13px Arial}
+.status svg{width:64px;height:13px}
+.brand{height:59px;font-size:26px;font-weight:900;letter-spacing:-1.6px}
+.brand button{font-size:13px;font-weight:600;letter-spacing:0;border-bottom:1px solid}
+section{padding:0 19px;animation:arrive .4s both}
+@keyframes arrive{from{opacity:0;transform:translateY(12px)}}
+h2{font-size:36px;line-height:1;letter-spacing:-1.8px}
+h3{font-size:21px;letter-spacing:-.8px}
+.cta{width:100%;height:51px;border-radius:16px;font-weight:800;font-size:16px}
+.row{width:100%;text-align:left;gap:12px;min-height:69px;border-top:1px solid #8885}
+.row svg{width:72px;border-radius:8px}.row div{flex:1}
+.row strong{font-size:16px;letter-spacing:-.45px}.row span{display:block;font-size:12px;opacity:.76;margin-top:3px}
+.row i{font:22px Arial}
+.cover{display:block;width:100%;overflow:hidden}
+.toast{position:absolute;bottom:20px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;padding:15px;border-radius:15px;color:white;background:#19191f;z-index:5;animation:arrive .3s;font-size:14px;box-shadow:0 5px 25px #0003}
+.toast button{text-decoration:underline;font-weight:bold}
+.history h2{margin:20px 0 30px}.history p{margin:20px 0}
+@keyframes pop{0%{scale:.8}55%{scale:1.08}100%{scale:1}}
+@keyframes spin{to{rotate:360deg}}
+@keyframes bob{50%{translate:0 -6px}}
+@keyframes blink{0%,94%,100%{scale:1}97%{scale:1 .06}}
+@keyframes confetti{to{translate:var(--x) var(--y);rotate:320deg;opacity:0}}
+.spark{position:absolute;z-index:6;left:50%;top:52%;height:13px;width:7px;background:var(--c);animation:confetti .85s ease-out both;pointer-events:none}
+.pup{background:#fff7e2;color:#362018;font-family:ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif}
+.pup .brand{color:#b33915}.pup h2{font-weight:900;font-size:30px}
+.dog{width:100%;display:block;margin-top:6px}
+.pet{animation:bob 3s ease-in-out infinite;transform-origin:center}
+.eyes{animation:blink 4s infinite;transform-origin:160px 80px}
+.pup .feature{background:#ffbb60;padding:13px;border-radius:23px;border:2px solid;box-shadow:0 4px #362018}
+.feature .cover{border-radius:13px;margin-bottom:11px}
+.feature .line{margin:4px 0 12px}.feature small{font-size:10px}
+.pup .cta{color:#fff7e2;background:#362018;border-radius:30px}
+.sub{margin:23px 0 10px;font-size:17px;letter-spacing:-.5px}
+.tape{background:#b4d7ce;color:#122d31;font-family:Menlo,monospace}
+.tape .brand{font:bold italic 30px Arial;letter-spacing:-2px}
+.deck{background:#162e33;padding:12px;border-radius:12px;box-shadow:0 3px #769a94;color:#befff1}
+.crt{position:relative;overflow:hidden;border-radius:7px}
+.crt:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(#03192021 0 2px,transparent 2px 4px)}
+.crt .mono{position:absolute;top:10px;left:10px;color:white;background:#102123;padding:4px}
+.deck h2{font:bold 23px Menlo,monospace;letter-spacing:-1px;margin:12px 0 6px}
+.tape .cta{background:#ff724a;border:2px solid;border-radius:7px;box-shadow:0 5px #132f34;margin:16px 0 8px;letter-spacing:1px}
+.tape .cta:active{translate:0 4px;box-shadow:none}
+.tape .row{border-top:1px dashed;min-height:62px}.tape .row svg{border-radius:0}
+.reels{background:#091416;display:flex;align-items:center;justify-content:space-between;margin:16px 0 4px;border-radius:40px;padding:5px}
+.reels i{border-radius:50%;width:42px;height:42px;background:radial-gradient(circle,#111d21 20%,transparent 21% 47%,#d1e6d9 48%),repeating-conic-gradient(#d1e6d9 0deg 24deg,transparent 24deg 60deg);animation:spin 6s linear infinite}
+.reels div{height:27px;width:53%;background:repeating-linear-gradient(90deg,#c7efde88 0 2px,transparent 2px 10px);position:relative}
+.reels div:after{content:'';position:absolute;width:4px;background:#ff724a;inset:0 auto 0 var(--at)}
+.zine{background:#ffef38;color:#111; font-family:Arial,sans-serif}
+.zine .brand{font:1000 italic 33px Impact,Arial,sans-serif;letter-spacing:-2px;border-bottom:3px solid;text-transform:uppercase}
+.zine .brand button{font:700 13px Arial}
+.zine .issue{margin:8px 0 19px}
+.print{position:relative;rotate:-3deg;margin:5px -5px 0;border:6px solid white;box-shadow:3px 4px #111}
+.print svg{filter:grayscale(1) contrast(1.35)}
+.print:before{content:'';position:absolute;inset:0;z-index:1;background:radial-gradient(#0005 .8px,transparent 1px) 0 0/3px 3px}
+.print h2{position:absolute;bottom:-12px;left:-4px;color:#fff;text-transform:uppercase;font:1000 italic 53px/.86 Impact,"Arial Black",Arial;letter-spacing:-3px;text-shadow:3px 3px black;width:78%;z-index:2}
+.sticker{display:grid;place-content:center;text-align:center;position:absolute;right:-11px;top:-18px;rotate:12deg;background:#ff65b1;color:#111;width:94px;height:94px;font:900 19px/.93 Arial;clip-path:polygon(50% 0,60% 13%,75% 4%,78% 20%,98% 20%,90% 39%,100% 50%,86% 60%,96% 78%,78% 79%,76% 98%,59% 88%,48% 100%,39% 86%,20% 96%,20% 79%,2% 74%,13% 61%,0 49%,14% 38%,3% 22%,22% 21%,24% 4%,40% 14%);z-index:3;animation:pop .5s both}
+.zine .cta{background:black;color:white;border-radius:0;rotate:1deg;margin:22px 0 14px;font:bold 21px Arial}
+.zine .row{border-top:2px solid}.zine .row svg{border-radius:0;rotate:-4deg}.zine .row strong{font-size:19px;text-transform:uppercase;font-weight:900}
+.zine .sub{font:italic 900 29px Georgia;letter-spacing:-1.5px;margin:8px 0}
+.zine .quote{font:bold 18px Georgia;margin-top:23px}
+.orbit{color:#e9eaff;background:radial-gradient(ellipse at 60% 36%,#363366,#11122a 52%)}
+.orbit .brand{font-weight:500;letter-spacing:-1px}
+.space{position:relative;text-align:center;margin:0 -16px;height:292px}
+.space svg{width:100%;height:100%}.space .core{position:absolute;inset:0;display:grid;place-content:center}
+.core b{font:normal 54px Georgia;letter-spacing:-3px}
+.orbit .detail{text-align:center}.orbit h2{font:normal 39px Georgia;letter-spacing:-2px;margin:6px 0}
+.orbit .cta{color:#15122e;background:#c9c4ff;border-radius:32px;margin:18px 0 16px}
+.orbit .mono{color:#c3baff}.orbit .row svg{border-radius:50%;width:43px;height:43px;object-fit:cover}
+.satellite{transform-origin:176px 146px;animation:spin 24s linear infinite}
+.beat{background:#121313;color:#f8f6f2}
+.beat .brand{font-size:23px}
+.beat h2{font-size:53px;letter-spacing:-3px;font-weight:600;line-height:.96;margin:12px 0}
+.beat .cta{background:#dcfc50;color:#121313;border-radius:0;margin:18px 0 8px}
+.beat .row{min-height:64px}.beat .row svg{border-radius:0}
+.beat .row i{color:#dcfc50}
+.bars{display:flex;align-items:center;gap:4px;height:177px;margin:18px 0 0}
+.bars i{flex:1;background:#dcfc50;border-radius:20px;animation:beat 1.3s ease-in-out infinite alternate}
+@keyframes beat{to{scale:1 .59}}
+.beat .sub{color:#dcfc50;margin:17px 0 8px}
+@media(min-width:761px) and (max-height:795px){.phone{zoom:.88}main{padding:10px 0}}
+@media(max-width:760px){main{flex-direction:column;justify-content:center;gap:12px;padding:8px 0 26px}aside{display:contents}aside header,aside h1,aside>small{display:none}nav{margin:5px 0;gap:14px}nav a{width:44px}aside p,aside b,aside footer{order:2;width:min(94%,360px);margin:0}aside p{margin-top:12px}aside footer{padding-top:10px}.phone{zoom:var(--fit,1)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.spark{display:none}}
+</style>
+<main><aside><header><small>Showframe / Studio</small><small id="number"></small></header><nav></nav><small id="theme"></small><h1></h1><p></p><b></b><footer><small></small><div><button aria-label="Précédent">←</button><button aria-label="Suivant">→</button></div></footer></aside>
+<div class="phone"></div></main>
+<script>
+const $=q=>document.querySelector(q)
+const themes=[
+['PlotPup','pup','#f1e2ca','#ffb254','Le compagnon de canapé','Un chiot garde ta place dans chaque série. Des formes rondes et des couleurs de biscuit pour un rituel du soir.','Coche un épisode pour le voir bondir.'],
+['TapeBop','tape','#d5e4de','#b4d7ce','Le vidéoclub de poche','Un compteur, deux bobines et une grosse touche mécanique. Chaque série devient une cassette à reprendre là où tu l’as laissée.','Change de cassette ou appuie sur REC.'],
+['BingeZine','zine','#e7e5df','#ffef38','Le fanzine pop','Une couverture qui change à chaque épisode. Illustrations tramées, titres découpés et autocollants roses donnent le ton.','Tamponne la une pour changer de numéro.'],
+['Orbitsode','orbit','#d6d5e8','#151633','La carte du ciel','Une saison forme une constellation. Chaque point allumé représente un épisode vu, avec une petite lune qui gravite autour.','Allume le prochain point de la saison.'],
+['Seenbeat','beat','#d7d9d3','#161717','Le rythme de la semaine','Un journal de visionnage inspiré des pochettes de musique électronique. Chaque groupe de barres représente un jour.','Ajoute un épisode au rythme du jour.']]
+const icons=[
+'<path fill="#482515" d="M22 18Q2 12 4 41Q7 49 19 39L46 39Q58 50 60 41Q62 12 42 18Z"/><rect x="14" y="13" width="36" height="41" rx="17" fill="#fff5df"/><path stroke="#482515" stroke-width="5" stroke-linecap="round" d="M23 29v4m18-4v4M29 40h6l-3 3Z"/>',
+'<rect x="4" y="13" width="56" height="38" rx="6" fill="#112d32"/><path stroke="#ff7046" stroke-width="5" d="M10 21h44"/><g fill="none" stroke="#b4d7ce" stroke-width="5"><circle cx="20" cy="35" r="6"/><circle cx="44" cy="35" r="6"/></g>',
+'<g transform="rotate(-12 32 32)"><path fill="#ff68ae" d="M8 5H55V58H8Z"/><text x="12" y="51" font-family="Arial" font-size="54" font-weight="900" font-style="italic">B</text></g>',
+'<circle cx="32" cy="32" r="16" fill="#c6bcff"/><ellipse cx="32" cy="32" rx="31" ry="10" transform="rotate(-30 32 32)" fill="none" stroke="#fff" stroke-width="3"/><circle cx="47" cy="11" r="4" fill="#ff967c"/>',
+'<path d="M8 27v10m12-21v32M32 9v46m12-32v18m12-15v12" fill="none" stroke="#dcfc50" stroke-width="7" stroke-linecap="round"/>']
+const shows=[['Night Express','Last stop','42','Northern lights'],['High Tide','The crossing','28','Open water'],['Dust Valley','No return','51','Border town']]
+const art=[
+`<rect width="320" height="145" fill="#293765"/><circle cx="235" cy="53" r="40" fill="#ffcc96"/><path fill="#8174a0" d="M0 10L45 44 79 21 183 85 269 49 320 66V145H0"/><path fill="#3e416b" d="M0 50L120 81 206 57 249 89 320 36V145H0"/><path fill="#151d3a" d="M0 53L131 106 320 60V145H0"/><g transform="translate(0 10) skewY(-5)"><path d="M-5 89H208Q225 89 246 110H-5" fill="#ff7847"/><path stroke="#ffe0a2" stroke-width="8" stroke-dasharray="12 5" d="M0 98H229"/><path d="M0 111H247" stroke="#14142a" stroke-width="4"/></g><path fill="#10152b" d="M0 46L18 76 9 75 29 107 17 102 39 134 214 116 320 82V145H0M282 120l20-29-8 4 14-30 12 23v45Z"/>`,
+`<rect width="320" height="145" fill="#ffcba1"/><circle cx="98" cy="69" r="49" fill="#ff593a"/><path fill="#008da0" d="M0 70Q150 103 260 40Q295 20 320 42V145H0"/><path fill="#fff8d8" d="M0 100Q136 136 211 68Q259 22 296 44Q260 36 246 60Q207 138 0 134"/><path fill="#07536d" d="M0 112Q153 145 241 73Q273 54 320 65V145H0"/><path fill="#082c4a" d="M0 116Q141 165 320 77V145H0"/><path stroke="#172734" stroke-width="2" fill="none" d="M141 38q6-3 10 2q2-6 10-6m-36 14q4-3 8 1q2-5 7-5"/>`,
+`<rect width="320" height="145" fill="#f3a570"/><circle cx="162" cy="57" r="41" fill="#ffe38b"/><path fill="#bc5035" d="M0 44L71 53 89 24 113 24 129 75 230 75 245 22 320 13V145H0"/><path fill="#652839" d="M0 23L46 20 56 70 132 88 261 78 290 39 320 43V145H0"/><path fill="#de6734" d="M0 94H320V145H0"/><path fill="#332034" d="M56 145L170 94H180L282 145"/><path stroke="#ffc867" stroke-width="3" stroke-dasharray="12 7" d="M174 146V98"/><path fill="#251928" d="M36 133V44H43V73H52V60H57V81H43V133Z"/>`]
+function cover(i){return '<svg class="cover" viewBox="0 0 320 145" aria-hidden="true" preserveAspectRatio="xMidYMid slice">'+art[i]+'</svg>'}
+const dog=`<svg class="dog" viewBox="0 0 320 123" fill="#fff9ed" stroke="#362018" stroke-width="3.5" stroke-linecap="round">
+<g class="pet"><path fill="#713d25" d="M120 45Q89 26 75 53T94 99L122 74M199 43Q230 23 244 60T223 96L190 73"/>
+<path d="M96 117Q92 20 160 24Q227 18 224 117"/><path fill="#d87936" stroke="none" d="M169 26Q214 22 220 84Q186 109 173 79T169 26"/>
+<g class="eyes" stroke-width="8"><path d="M132 68v7m56-7v7"/></g>
+<path fill="#fb7466" d="M151 94Q152 122 165 111Q172 108 169 94"/>
+<path fill="#362018" d="M150 80Q160 75 170 80Q171 84 160 90Q149 85 150 80"/>
+<path fill="none" d="M140 91Q149 103 160 90Q172 103 180 91"/></g>
+<path d="M85 123Q83 104 104 104Q123 104 123 123M197 123Q197 104 217 104Q237 104 235 123"/>
+<path stroke="#d75726" stroke-width="5" d="M56 77l-15-5m25-12L56 47m211 31l14-6m-24-11 9-12"/></svg>`
+const statusLine='<div class="status">9:41<svg viewBox="0 0 64 13" fill="currentColor"><path d="M1 12V9H4V12M6 12V7H9V12M11 12V4H14V12M16 12V1H19V12M23 4Q31-3 39 4L31 12Z"/><rect x="43" y="2" width="19" height="10" rx="3"/></svg></div>'
+let idx,logOpen=false,timer
+const states=themes.map((_,i)=>({selected:[0,1,2,0,1][i],log:[]}))
+const two=n=>String(n).padStart(2,'0')
+function switchTo(i){
+ idx=(i+5)%5
+ const [name,style,paper,accent,theme,desc,hint]=themes[idx]
+ document.body.style.setProperty('--paper',paper)
+ $('#number').textContent=two(idx+1)+' / 05'
+ $('#theme').textContent=theme
+ $('h1').textContent=name
+ $('aside p').textContent=desc
+ $('aside b').textContent=hint
+ $('footer small').textContent=name.toLowerCase()+'.com'
+ $('nav').innerHTML=themes.map(([n,s,p,c],i)=>'<a aria-label="'+n+'" title="'+n+'" aria-current="'+(i===idx)+'" href="#'+s+'" style="background:'+c+'"><svg viewBox="0 0 64 64">'+icons[i]+'</svg></a>').join('')
+ $('.phone').className='phone '+style
+ logOpen=false
+ render()
+}
+function orbit(n){
+ let circles=''
+ for(let i=0;i<80;i++)circles+='<circle cx="'+(i*57%349)+'" cy="'+(i*i*31%289)+'" r="'+(i%4*.35)+'" fill="#ffffff85"/>'
+ for(let i=0;i<10;i++)circles+='<circle cx="176" cy="40" r="'+(i===n?9:6)+'" fill="'+(i<n?'#d4cafa':i===n?'#ff9b80':'#53557b')+'" transform="rotate('+i*36+' 176 146)"/>'
+ return `<div class="space"><svg viewBox="0 0 352 292"><defs><radialGradient id="moon" cx=".28" cy=".2" r=".8"><stop stop-color="#f9deea"/><stop offset=".46" stop-color="#987dda"/><stop offset="1" stop-color="#302460"/></radialGradient></defs>
+ <circle cx="176" cy="146" r="106" fill="none" stroke="#686091"/>${circles}<circle cx="176" cy="146" r="73" fill="url(#moon)"/>
+ <g class="satellite"><circle cx="176" cy="146" r="134" fill="none" stroke="#bca6ee35"/><circle cx="176" cy="12" r="7" fill="#ffe1a0"/></g></svg><div class="core"><b>${two(n)}</b><small>of 10 seen</small></div></div>`
+}
+function wave(log){
+ let bars=''
+ const week=[55,96,60,160,91,36,Math.min(172,62+log.length*30)]
+ week.forEach((v,i)=>{for(let k=0;k<5;k++)bars+='<i style="height:'+v*(.48+.52*Math.abs(Math.sin(k*14+i*23)))+'px;animation-delay:-'+(k+i)*.37+'s;background:'+(i===6?'#fe764d':'#dcfc50')+'"></i>'})
+ return '<div class="bars">'+bars+'</div><div class="line mono">'+['Wed','Thu','Fri','Sat','Sun','Mon','Tue'].map(x=>'<span>'+x+'</span>').join('')+'</div>'
+}
+function render(){
+ clearTimeout(timer)
+ const {selected:s,log}=states[idx], [title,first,min,second]=shows[s]
+ const count=i=>[3,5,2][i]+log.filter(x=>x.id===i).length
+ const n=count(s),ep='S'+two(1+Math.floor(n/10))+' E'+two(n%10+1),sub=n%2===[3,5,2][s]%2?first:second
+ const meta=ep+' · '+min+' min'
+ const row=(i,label)=>`<button class="row" data-id="${i}">${cover(i)}<div><strong>${shows[i][0]}</strong><span>${label||'S'+two(1+Math.floor(count(i)/10))+' E'+two(count(i)%10+1)+' · '+shows[i][2]+' min'}</span></div><i>↗</i></button>`
+ const rest=[0,1,2].filter(i=>i!==s).map(i=>row(i)).join('')
+ const action=label=>'<button class="cta">'+label+'</button>'
+ const brand='<div class="brand">'+themes[idx][0]+'<button id="history">'+(logOpen?'← Back':'History')+'</button></div>'
+ let html
+ if(logOpen)html='<div class="history"><h2>Recently seen</h2>'+[...log].reverse().map(x=>row(x.id,x.ep+' · Today')).join('')+row(0,'S01 E03 · Yesterday')+row(2,'S01 E02 · Sunday')+'</div>'
+ else if(idx===0)html=`<h2>One more episode?</h2>${dog}<div class="feature">${cover(s)}<div class="line"><h3>${title}</h3><small>${meta}</small></div>${action('✓ &nbsp; Mark as watched')}</div><h3 class="sub">Also on your couch</h3>${rest}`
+ else if(idx===1)html=`<div class="deck"><div class="crt">${cover(s)}<div class="mono">▶ TRACK 0${s+1}</div></div><h2>${title.toUpperCase()}</h2><div class="line mono">${ep} <span>00:${min}:00</span></div><div class="reels"><i></i><div style="--at:${n%10*10}%"></div><i></i></div></div>${action('● REC &nbsp; / &nbsp; LOG EPISODE')}<h3 class="sub mono">↓ &nbsp; Load another tape</h3>${rest}`
+ else if(idx===2)html=`<div class="line mono issue">Issue № ${two(18+log.length)} <span>Tuesday / 15 Dec</span></div><div class="print">${cover(s)}<h2>${title}</h2><div class="sticker">${ep.replace(' ','<br>')}</div></div><p class="quote">“${sub}” &nbsp; <small>${min} min</small></p>${action('SEEN IT ! &nbsp; &#10033;')}<h3 class="sub">Next in print</h3>${rest}`
+ else if(idx===3)html=orbit(n%10)+`<div class="detail"><div class="mono">Season ${two(1+Math.floor(n/10))}</div><h2>${title}</h2>Episode ${n%10+1} · ${sub}</div>${action('✦ &nbsp; Mark as seen')}${rest}`
+ else{
+ const minutes=386+log.reduce((a,x)=>a+Number(shows[x.id][2]),0)
+ html=`<div class="mono">Last seven days &nbsp; / &nbsp; screen time</div><h2>${Math.floor(minutes/60)}h ${two(minutes%60)}m</h2>${wave(log)}<h3 class="sub mono">Up next &nbsp; → &nbsp; ${meta}</h3><h3 style="font-size:30px">${title}</h3>${action('+ &nbsp; Log '+min+' minutes')}${rest}`
+ }
+ $('.phone').innerHTML=statusLine+'<section>'+brand+html+'</section>'
+ if(logOpen)$('section').style='max-height:680px;overflow:auto'
+ $('#history').onclick=()=>{logOpen=!logOpen;render()}
+ document.querySelectorAll('.row').forEach(el=>el.onclick=()=>{states[idx].selected=Number(el.dataset.id);logOpen=false;render()})
+ if(!logOpen)$('.cta').onclick=()=>{
+ log.push({id:s,ep});render()
+ const phone=$('.phone')
+ if(idx===2){
+ const stamp=document.createElement('strong')
+ stamp.textContent='SEEN!'
+ stamp.style.cssText='position:absolute;top:31%;left:18%;rotate:-11deg;font:900 53px Arial;color:#111;background:#ff65b1;padding:6px 15px;border:6px solid;animation:pop .25s;pointer-events:none'
+ phone.append(stamp)
+ setTimeout(()=>stamp.remove(),750)
+ }
+ if(idx===0||idx===2){
+ for(let j=0;j<20;j++){const f=document.createElement('i');f.className='spark';f.style.cssText='--x:'+Math.cos(j*2.4)*175+'px;--y:'+Math.sin(j*2.4)*235+'px;--c:'+['#ff63ac','#fd7630','#73cbdc','#fff'][j%4];phone.append(f);setTimeout(()=>f.remove(),900)}
+ }
+ const anim=[['.pet',{translate:['0 0','0 -18px','0 0']}],['.reels i',{rotate:['0deg','720deg']}],['.print',{transform:['rotate(15deg) translateX(100%)','rotate(0)']}],['.core',{scale:[.5,1.2,1]}],['.bars',{opacity:[.2,1]}]][idx]
+ if(!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)document.querySelectorAll(anim[0]).forEach(el=>el.animate?.(anim[1],{duration:540,easing:'ease-out'}))
+ phone.insertAdjacentHTML('beforeend','<div class="toast" role="status">'+title+' · '+ep+' ✓ <button>Undo</button></div>')
+ $('.toast button').onclick=()=>{log.pop();render()}
+ timer=setTimeout(()=>$('.toast')?.remove(),4000)
+ }
+}
+function loadHash(){switchTo(Math.max(0,themes.findIndex(t=>'#'+t[1]===location.hash)))}
+function move(d){location.hash=themes[(idx+d+5)%5][1]}
+window.onhashchange=loadHash
+document.querySelectorAll('footer button').forEach((b,i)=>b.onclick=()=>move(i?1:-1))
+window.onkeydown=e=>{if(e.key==='ArrowRight')move(1);if(e.key==='ArrowLeft')move(-1)}
+function fit(){document.body.style.setProperty('--fit',Math.min(1,(window.innerWidth-16)/370))}
+window.addEventListener('resize',fit)
+fit()
+loadHash()
+</script></html>

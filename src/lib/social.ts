@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 /** React Query hooks over cloud.ts. Every key starts with 'cloud' so signing out can drop them all. */
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Alert } from 'react-native';
@@ -103,6 +104,6 @@ export function useSignOut() {
   return useMutation({
     mutationFn: cloud.signOut,
     onSuccess: () => queryClient.removeQueries({ queryKey: ['cloud'] }),
-    onError: (e) => Alert.alert('Sign-out failed', (e as Error).message),
+    onError: (e) => Alert.alert(tr("Sign-out failed"), (e as Error).message),
   });
 }

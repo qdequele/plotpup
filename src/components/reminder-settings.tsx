@@ -1,3 +1,4 @@
+import { tr, locale } from '@/lib/i18n';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Alert, AppState, Linking, StyleSheet, Switch, View } from 'react-native';
@@ -47,9 +48,9 @@ export function ReminderSettings() {
     setSettings(getReminderSettings());
     permission.refetch();
     if (!ok) {
-      Alert.alert('Notifications are off', 'Allow notifications for Showframe in Settings to get episode reminders.', [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Open Settings', onPress: () => Linking.openSettings() },
+      Alert.alert(tr("Notifications are off"), tr("Allow notifications for PlotPup in Settings to get episode reminders."), [
+        { text: tr("Cancel"), style: 'cancel' },
+        { text: tr("Open Settings"), onPress: () => Linking.openSettings() },
       ]);
     }
   };
@@ -59,11 +60,11 @@ export function ReminderSettings() {
 
   return (
     <View style={styles.group}>
-      <T variant="label">Notifications</T>
+      <T variant="label">{tr("Notifications")}</T>
       <View style={styles.row}>
         <View style={{ flex: 1, gap: 2 }}>
-          <T style={{ fontWeight: '600' }}>New episodes</T>
-          <T variant="caption">A reminder when a new episode of a show you follow comes out. Episodes on the same day share one.</T>
+          <T style={{ fontWeight: '600' }}>{tr("New episodes")}</T>
+          <T variant="caption">{tr("A reminder when a new episode of a show you follow comes out. Episodes on the same day share one.")}</T>
         </View>
         <Switch
           value={settings.enabled && !blocked}
@@ -76,21 +77,21 @@ export function ReminderSettings() {
       {blocked ? (
         <>
           <T variant="caption" color={Colors.danger}>
-            Notifications are turned off for Showframe in the system settings.
+            {tr("Notifications are turned off for PlotPup in the system settings.")}
           </T>
-          <Button title="Open Settings" kind="secondary" onPress={() => Linking.openSettings()} />
+          <Button title={tr("Open Settings")} kind="secondary" onPress={() => Linking.openSettings()} />
         </>
       ) : null}
 
       {settings.enabled && !blocked ? (
         <>
-          <T variant="caption">The catalogue has air dates but not air times, so pick when to be reminded.</T>
+          <T variant="caption">{tr("The catalogue has air dates but not air times, so pick when to be reminded.")}</T>
           <Segmented<ReminderDay>
             value={settings.day}
             onChange={(day) => update({ day })}
             options={[
-              { key: 'air', label: 'Day it airs' },
-              { key: 'after', label: 'Day after' },
+              { key: 'air', label: tr("Day it airs") },
+              { key: 'after', label: tr("Day after") },
             ]}
           />
           <Segmented
@@ -100,20 +101,20 @@ export function ReminderSettings() {
           />
           <T variant="caption" color={Colors.text}>
             {next
-              ? `Next: ${next.title}, ${formatDay(isoDate(next.date))} at ${next.date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}. ${summary.count} scheduled.`
-              : 'No new episodes coming up for the shows you follow.'}
+              ? tr("Next: {0}, {1} at {2}. {3} scheduled.", next.title, formatDay(isoDate(next.date)), next.date.toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' }), summary.count)
+              : tr("No new episodes coming up for the shows you follow.")}
           </T>
         </>
       ) : null}
 
       {__DEV__ ? (
         <Button
-          title="Test reminder in 5 s (dev)"
+          title={tr("Test reminder in 5 s (dev)")}
           kind="ghost"
           onPress={() =>
             sendTestReminder(5)
-              .then((name) => Alert.alert('Scheduled', `A reminder for ${name} arrives in 5 seconds. Lock the device or leave the app to see it.`))
-              .catch((e) => Alert.alert('Could not schedule', e instanceof Error ? e.message : String(e)))
+              .then((name) => Alert.alert(tr("Scheduled"), tr("A reminder for {0} arrives in 5 seconds. Lock the device or leave the app to see it.", name)))
+              .catch((e) => Alert.alert(tr("Could not schedule"), e instanceof Error ? e.message : String(e)))
           }
         />
       ) : null}

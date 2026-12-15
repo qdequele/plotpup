@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 import { Image } from 'expo-image';
 import { Link } from 'expo-router';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
@@ -75,7 +76,7 @@ export function CollectionCard({ list }: { list: CollectionSummary }) {
               {list.title}
             </T>
             <T variant="caption" numberOfLines={1} style={{ textAlign: person ? 'center' : 'left' }}>
-              {person ? `${list.count} titles` : subtitle(list)}
+              {person ? tr("{0} titles", list.count) : subtitle(list)}
             </T>
           </View>
         </Pressable>
@@ -123,7 +124,7 @@ export function InLists({ kind, id }: { kind: 'tv' | 'movie'; id: number }) {
   if (!data?.length) return null;
   return (
     <View style={{ marginTop: Spacing.xl }}>
-      <CollectionRow title="In lists" lists={data} />
+      <CollectionRow title={tr("In lists")} lists={data} />
     </View>
   );
 }

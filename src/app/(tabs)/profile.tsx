@@ -1,7 +1,9 @@
+import { tr, locale } from '@/lib/i18n';
 import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { CardRow } from '@/components/card-row';
+import { Pup } from '@/components/pup';
 import { TitleRow } from '@/components/title-row';
 import { Icon, ScreenTitle, T, useTabInsets, type IconName } from '@/components/ui';
 import { Colors, Fonts, Radius, Spacing } from '@/constants/theme';
@@ -14,6 +16,7 @@ import { TMDB_NOTICE } from '@/lib/tmdb';
 
 export default function ProfileScreen() {
   const insets = useTabInsets();
+  const { data: profile } = useMyProfile();
   const { data: stats } = useStats();
 
   const tv = splitMinutes(stats?.episodeMinutes ?? 0);
@@ -22,25 +25,30 @@ export default function ProfileScreen() {
   return (
     <ScrollView contentContainerStyle={{ paddingTop: insets.top, paddingBottom: insets.bottom }}>
       <ScreenTitle
-        title="Profile"
+        title={tr("Profile")}
         right={
-          <Pressable onPress={() => router.push('/settings')} hitSlop={10} accessibilityLabel="Settings">
+          <Pressable onPress={() => router.push('/settings')} hitSlop={10} accessibilityLabel={tr("Settings")}>
             <Icon name="more" size={24} color={Colors.textSecondary} />
           </Pressable>
         }
       />
 
+      <View style={styles.banner}>
+        <Pup size={100} />
+        <T variant="title">{profile?.display_name || profile?.username || tr("My collection")}</T>
+        {profile?.username && <T color={Colors.text}>@{profile.username}</T>}
+      </View>
       <View style={styles.section}>
-        <TimeCard icon="tv" title="Time on shows" parts={tv} />
+        <TimeCard icon="tv" title={tr("Time on shows")} parts={tv} />
         <View style={styles.row}>
-          <Stat value={stats?.episodesWatched ?? 0} label="Episodes watched" />
-          <Stat value={stats?.showsFollowed ?? 0} label="Shows followed" />
+          <Stat value={stats?.episodesWatched ?? 0} label={tr("Episodes watched")} />
+          <Stat value={stats?.showsFollowed ?? 0} label={tr("Shows followed")} />
         </View>
 
-        <TimeCard icon="film" title="Time on movies" parts={movies} />
+        <TimeCard icon="film" title={tr("Time on movies")} parts={movies} />
         <View style={styles.row}>
-          <Stat value={stats?.moviesWatched ?? 0} label="Movies watched" />
-          <Stat value={stats?.watchlist ?? 0} label="On watchlist" />
+          <Stat value={stats?.moviesWatched ?? 0} label={tr("Movies watched")} />
+          <Stat value={stats?.watchlist ?? 0} label={tr("On watchlist")} />
         </View>
       </View>
 
@@ -51,7 +59,7 @@ export default function ProfileScreen() {
       <AccountSection />
 
       <T variant="caption" color={Colors.textMuted} style={styles.credit}>
-        Show and movie data from TMDB. {TMDB_NOTICE}
+        {tr("Show and movie data from TMDB.")} {TMDB_NOTICE}
       </T>
     </ScrollView>
   );
@@ -64,9 +72,9 @@ function Cards() {
   const earned = cards.filter((c) => c.earnedAt !== null).length;
   const caption =
     earned === 0
-      ? 'Watch, rate and finish lists to collect cards. The closest ones:'
+      ? tr("Watch, rate and finish lists to collect cards. The closest ones:")
       : streak.current > 1
-        ? `On a ${streak.current}-day streak`
+        ? tr("On a {0}-day streak", streak.current)
         : undefined;
   return (
     <View style={{ marginTop: Spacing.xl }}>
@@ -93,15 +101,15 @@ function Favorites() {
   if (shows.length + movies.length === 0) {
     return (
       <View style={[styles.section, { marginTop: Spacing.xl, gap: Spacing.xs }]}>
-        <T variant="section">Favourites</T>
-        <T variant="caption">Tap the heart on a show or movie you follow to add it here and to your public profile.</T>
+        <T variant="section">{tr("Favourites")}</T>
+        <T variant="caption">{tr("Tap the heart on a show or movie you follow to add it here and to your public profile.")}</T>
       </View>
     );
   }
   return (
     <View style={{ marginTop: Spacing.xl, gap: Spacing.xl }}>
-      <TitleRow title="Favourite shows" items={shows} ranked />
-      <TitleRow title="Favourite movies" items={movies} ranked />
+      <TitleRow title={tr("Favourite shows")} items={shows} ranked />
+      <TitleRow title={tr("Favourite movies")} items={movies} ranked />
     </View>
   );
 }
@@ -123,13 +131,13 @@ function AccountSection() {
   return (
     <View style={styles.list}>
       {username ? (
-        <Row icon="person" label={`@${username}`} detail="Public profile" onPress={() => router.push(`/u/${username}`)} />
+        <Row icon="person" label={`@${username}`} detail={tr("Public profile")} onPress={() => router.push(`/u/${username}`)} />
       ) : (
-        <Row icon="person" label="Choose a username" onPress={() => router.push('/profile-edit')} />
+        <Row icon="person" label={tr("Choose a username")} onPress={() => router.push('/profile-edit')} />
       )}
-      <Row icon="people" label="Friends" badge={requests} onPress={() => router.push('/friends')} />
-      <Row icon="inbox" label="Recommendations" badge={unread} onPress={() => router.push('/inbox')} />
-      <Row icon="key" label="Settings" onPress={() => router.push('/settings')} />
+      <Row icon="people" label={tr("Friends")} badge={requests} onPress={() => router.push('/friends')} />
+      <Row icon="inbox" label={tr("Recommendations")} badge={unread} onPress={() => router.push('/inbox')} />
+      <Row icon="key" label={tr("Settings")} onPress={() => router.push('/settings')} />
     </View>
   );
 }
@@ -180,9 +188,9 @@ function TimeCard({
         <T variant="label">{title}</T>
       </View>
       <View style={styles.row}>
-        <Unit value={parts.months} label="months" />
-        <Unit value={parts.days} label="days" />
-        <Unit value={parts.hours} label="hours" />
+        <Unit value={parts.months} label={tr("months")} />
+        <Unit value={parts.days} label={tr("days")} />
+        <Unit value={parts.hours} label={tr("hours")} />
       </View>
     </View>
   );
@@ -200,13 +208,17 @@ function Unit({ value, label }: { value: number; label: string }) {
 function Stat({ value, label }: { value: number; label: string }) {
   return (
     <View style={[styles.card, { flex: 1 }]}>
-      <T style={{ fontFamily: Fonts.display, fontSize: 40, lineHeight: 44 }}>{value.toLocaleString()}</T>
+      <T style={{ fontFamily: Fonts.display, fontSize: 40, lineHeight: 44 }}>{value.toLocaleString(locale())}</T>
       <T variant="caption">{label}</T>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  banner: {
+    alignItems: 'center', padding: Spacing.lg, backgroundColor: Colors.caramel, borderRadius: Radius.lg,
+    marginHorizontal: Spacing.lg, marginBottom: Spacing.lg,
+  },
   section: { paddingHorizontal: Spacing.lg, gap: Spacing.md },
   row: { flexDirection: 'row', gap: Spacing.md },
   card: { borderWidth: StyleSheet.hairlineWidth, borderColor: Colors.border, borderRadius: Radius.sm, padding: Spacing.lg, gap: Spacing.xs },

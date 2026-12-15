@@ -1,10 +1,13 @@
+import { LanguagePicker } from '@/components/language-picker';
+import { tr } from '@/lib/i18n';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { Stack } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, Platform, ScrollView, StyleSheet, View } from 'react-native';
 
 import { ProfileForm } from '@/components/profile-form';
-import { Button, Field, Loading, Logo, T } from '@/components/ui';
+import { Pup } from '@/components/pup';
+import { Button, Field, Loading, T } from '@/components/ui';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { sendCode, signInWithApple, signInWithPassword, verifyCode, verifyEmailLink } from '@/lib/cloud';
 import { useSession } from '@/lib/supabase';
@@ -33,7 +36,7 @@ function CodeSignIn() {
     try {
       await fn();
     } catch (e) {
-      Alert.alert('Sign-in failed', (e as Error).message);
+      Alert.alert(tr("Sign-in failed"), (e as Error).message);
     } finally {
       setBusy(false);
     }
@@ -69,18 +72,17 @@ function CodeSignIn() {
 
   return (
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">
-      <Stack.Screen options={{ title: 'Sign in' }} />
+      <Stack.Screen options={{ title: tr("Sign in") }} />
       {sentTo ? (
         <View style={styles.group}>
-          <T variant="label">Enter the code</T>
+          <T variant="label">{tr("Enter the code")}</T>
           <T variant="caption">
-            We emailed {sentTo}. Type the code from the email here. If the email only has a link, don’t open it: copy it and
-            paste it here instead.
+            {tr("We emailed")} {sentTo}{tr(". Type the code from the email here. If the email only has a link, don’t open it: copy it and paste it here instead.")}
           </T>
           <Field
             value={code}
             onChangeText={(t) => setCode(/^\s*https?:/i.test(t) ? t.trim() : t.replace(/\D/g, ''))}
-            placeholder="Code or link"
+            placeholder={tr("Code or link")}
             keyboardType="number-pad"
             textContentType="oneTimeCode"
             autoComplete="one-time-code"
@@ -88,16 +90,16 @@ function CodeSignIn() {
             numberOfLines={1}
             style={isLink ? undefined : styles.code}
           />
-          <Button title="Sign in" loading={busy} disabled={!isLink && code.replace(/\D/g, '').length < 6} onPress={verify} />
+          <Button title={tr("Sign in")} loading={busy} disabled={!isLink && code.replace(/\D/g, '').length < 6} onPress={verify} />
           <View style={styles.row}>
-            <Button title="Send a new code" kind="ghost" style={{ flex: 1 }} disabled={busy} onPress={send} />
-            <Button title="Change email" kind="ghost" style={{ flex: 1 }} disabled={busy} onPress={() => setSentTo(null)} />
+            <Button title={tr("Send a new code")} kind="ghost" style={{ flex: 1 }} disabled={busy} onPress={send} />
+            <Button title={tr("Change email")} kind="ghost" style={{ flex: 1 }} disabled={busy} onPress={() => setSentTo(null)} />
           </View>
         </View>
       ) : withPassword ? (
         <View style={styles.group}>
-          <T variant="label">Sign in with a password</T>
-          <T variant="caption">Works once you have set a password from your profile. New here? Use an emailed code instead.</T>
+          <T variant="label">{tr("Sign in with a password")}</T>
+          <T variant="caption">{tr("Works once you have set a password from your profile. New here? Use an emailed code instead.")}</T>
           <Field
             value={email}
             onChangeText={setEmail}
@@ -111,7 +113,7 @@ function CodeSignIn() {
           <Field
             value={password}
             onChangeText={setPassword}
-            placeholder="Password"
+            placeholder={tr("Password")}
             secureTextEntry
             autoCapitalize="none"
             textContentType="password"
@@ -120,19 +122,19 @@ function CodeSignIn() {
             onSubmitEditing={passwordSignIn}
             returnKeyType="go"
           />
-          <Button title="Sign in" icon="lock" loading={busy} disabled={!emailValid || !password} onPress={passwordSignIn} />
-          <Button title="Email me a code instead" kind="ghost" disabled={busy} onPress={() => setWithPassword(false)} />
+          <Button title={tr("Sign in")} icon="lock" loading={busy} disabled={!emailValid || !password} onPress={passwordSignIn} />
+          <Button title={tr("Email me a code instead")} kind="ghost" disabled={busy} onPress={() => setWithPassword(false)} />
         </View>
       ) : (
         <View style={styles.group}>
-          <Logo size={64} />
-          <T variant="largeTitle">Welcome to Showframe</T>
+          <LanguagePicker />
+          <Pup size={132} />
+          <T variant="largeTitle">PlotPup</T>
           <T variant="caption">
-            Sign in or create an account with Apple or your email. You get a public profile, friends, and recommendations
-            from them. Your watch history stays on this phone; only the list of titles and how far you got is shared.
+            {tr("Sign in or create an account with Apple or your email. You get a public profile, friends, and recommendations from them. Your watch history is backed up to your account.")}
           </T>
           <AppleButton disabled={busy} onPress={appleSignIn} />
-          <T variant="label">Your email</T>
+          <T variant="label">{tr("Your email")}</T>
           <Field
             value={email}
             onChangeText={setEmail}
@@ -145,10 +147,10 @@ function CodeSignIn() {
             onSubmitEditing={send}
             returnKeyType="send"
           />
-          <Button title="Email me a code" loading={busy} disabled={!emailValid} onPress={send} />
-          <Button title="Sign in with a password" icon="lock" kind="ghost" onPress={() => setWithPassword(true)} />
+          <Button title={tr("Email me a code")} loading={busy} disabled={!emailValid} onPress={send} />
+          <Button title={tr("Sign in with a password")} icon="lock" kind="ghost" onPress={() => setWithPassword(true)} />
           <Button
-            title="I already have a code"
+            title={tr("I already have a code")}
             kind="ghost"
             disabled={!emailValid}
             onPress={() => setSentTo(email.trim().toLowerCase())}
@@ -170,7 +172,7 @@ function AppleButton({ onPress, disabled }: { onPress: () => void; disabled: boo
   return (
     <AppleAuthentication.AppleAuthenticationButton
       buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
-      buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.WHITE}
+      buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
       cornerRadius={Radius.md}
       style={[styles.apple, disabled && styles.disabled]}
       onPress={() => {

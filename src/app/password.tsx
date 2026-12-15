@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 import { Stack } from 'expo-router';
 import { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
@@ -20,7 +21,7 @@ export default function PasswordScreen() {
   if (!session) {
     return (
       <View style={styles.container}>
-        <T variant="caption">Sign in first to set a password.</T>
+        <T variant="caption">{tr("Sign in first to set a password.")}</T>
       </View>
     );
   }
@@ -32,9 +33,9 @@ export default function PasswordScreen() {
     setBusy(true);
     try {
       await setPassword(password);
-      Alert.alert('Password set', 'Next time, choose "Sign in with a password".', [{ text: 'OK', onPress: closeModal }]);
+      Alert.alert(tr("Password set"), tr("Next time, choose \"Sign in with a password\"."), [{ text: 'OK', onPress: closeModal }]);
     } catch (e) {
-      Alert.alert('Could not set the password', (e as Error).message);
+      Alert.alert(tr("Could not set the password"), (e as Error).message);
     } finally {
       setBusy(false);
     }
@@ -42,19 +43,19 @@ export default function PasswordScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">
-      <Stack.Screen options={{ title: 'Password', headerRight: () => <HeaderClose /> }} />
+      <Stack.Screen options={{ title: tr("Password"), headerRight: () => <HeaderClose /> }} />
       <View style={styles.group}>
-        <T variant="label">Email</T>
+        <T variant="label">{tr("Email")}</T>
         {/* Read-only, so the system password manager saves the new password under this account. */}
         <Field value={session.user.email ?? ''} editable={false} textContentType="username" autoComplete="username" />
       </View>
       <View style={styles.group}>
-        <T variant="label">New password</T>
-        <T variant="caption">At least {MIN_LENGTH} characters. You can still sign in with an emailed code.</T>
+        <T variant="label">{tr("New password")}</T>
+        <T variant="caption">{tr("At least")} {MIN_LENGTH} {tr("characters. You can still sign in with an emailed code.")}</T>
         <Field
           value={password}
           onChangeText={setPasswordText}
-          placeholder="New password"
+          placeholder={tr("New password")}
           secureTextEntry
           autoCapitalize="none"
           textContentType="newPassword"
@@ -65,7 +66,7 @@ export default function PasswordScreen() {
         <Field
           value={confirm}
           onChangeText={setConfirm}
-          placeholder="Repeat it"
+          placeholder={tr("Repeat it")}
           secureTextEntry
           autoCapitalize="none"
           textContentType="newPassword"
@@ -73,9 +74,9 @@ export default function PasswordScreen() {
           onSubmitEditing={() => !tooShort && confirm === password && save()}
           returnKeyType="done"
         />
-        {mismatch ? <T variant="caption">The two passwords differ.</T> : null}
+        {mismatch ? <T variant="caption">{tr("The two passwords differ.")}</T> : null}
       </View>
-      <Button title="Set password" icon="lock" loading={busy} disabled={tooShort || confirm !== password} onPress={save} />
+      <Button title={tr("Set password")} icon="lock" loading={busy} disabled={tooShort || confirm !== password} onPress={save} />
     </ScrollView>
   );
 }

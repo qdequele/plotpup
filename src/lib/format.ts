@@ -1,3 +1,4 @@
+import { tr, locale } from '@/lib/i18n';
 /** Local calendar date as YYYY-MM-DD, the same shape TMDB uses for air dates. */
 export function todayISO(offsetDays = 0) {
   const d = new Date();
@@ -23,12 +24,12 @@ export function year(date: string | null | undefined) {
 
 export function formatDay(iso: string) {
   const today = todayISO();
-  if (iso === today) return 'Today';
-  if (iso === todayISO(1)) return 'Tomorrow';
-  if (iso === todayISO(-1)) return 'Yesterday';
+  if (iso === today) return tr("Today");
+  if (iso === todayISO(1)) return tr("Tomorrow");
+  if (iso === todayISO(-1)) return tr("Yesterday");
   const d = parseISODate(iso);
   const sameYear = d.getFullYear() === new Date().getFullYear();
-  return d.toLocaleDateString(undefined, {
+  return d.toLocaleDateString(locale(), {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
@@ -37,19 +38,19 @@ export function formatDay(iso: string) {
 }
 
 export function formatDate(iso: string | null | undefined) {
-  if (!iso) return 'TBA';
-  return parseISODate(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+  if (!iso) return tr("TBA");
+  return parseISODate(iso).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 /** Days until or since a date, e.g. "in 3 days" or "yesterday". */
 export function relativeDays(iso: string) {
   const ms = parseISODate(iso).getTime() - parseISODate(todayISO()).getTime();
   const days = Math.round(ms / 86_400_000);
-  if (days === 0) return 'today';
-  if (days === 1) return 'tomorrow';
-  if (days > 1) return `in ${days} days`;
-  if (days === -1) return 'yesterday';
-  return `${-days} days ago`;
+  if (days === 0) return tr("today");
+  if (days === 1) return tr("tomorrow");
+  if (days > 1) return tr("in {0} days", days);
+  if (days === -1) return tr("yesterday");
+  return tr("{0} days ago", -days);
 }
 
 /** Splits minutes into months / days / hours, like a "time spent watching" counter. */

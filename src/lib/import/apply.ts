@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 /**
  * Writes a matched import into the local library. Like every other change, each row goes through
  * `touch()` into `sync_outbox`, so the next history sync uploads it (history.ts).
@@ -53,7 +54,7 @@ export async function applyImport(plan: ImportPlan, progress: Progress = () => {
     }
   };
   for (const s of toAdd) {
-    progress('Adding shows', saved, toAdd.length);
+    progress(tr("Adding shows"), saved, toAdd.length);
     prefetch();
     const full = await fetched.get(s.tmdbId)!;
     fetched.delete(s.tmdbId); // a long show's document is large: do not keep it
@@ -73,12 +74,12 @@ export async function applyImport(plan: ImportPlan, progress: Progress = () => {
     );
     result.showsAdded++;
   }
-  progress('Adding shows', toAdd.length, toAdd.length);
+  progress(tr("Adding shows"), toAdd.length, toAdd.length);
 
   // ---------- Episodes ----------
   const episodes = plan.episodes.filter((e) => !failed.has(e.showId));
   for (let i = 0; i < episodes.length; i += BATCH) {
-    progress('Adding watched episodes', i, episodes.length);
+    progress(tr("Adding watched episodes"), i, episodes.length);
     await transaction(async () => {
       for (const e of episodes.slice(i, i + BATCH)) {
         const r = await db.runAsync(
@@ -95,12 +96,12 @@ export async function applyImport(plan: ImportPlan, progress: Progress = () => {
     });
     await breathe();
   }
-  progress('Adding watched episodes', episodes.length, episodes.length);
+  progress(tr("Adding watched episodes"), episodes.length, episodes.length);
 
   // ---------- Movies ----------
   const movies = await idsIn('movies');
   for (let i = 0; i < plan.movies.length; i += BATCH) {
-    progress('Adding movies', i, plan.movies.length);
+    progress(tr("Adding movies"), i, plan.movies.length);
     await transaction(async () => {
       for (const { item, details: d } of plan.movies.slice(i, i + BATCH)) {
         const old = movies.get(d.id);
@@ -132,7 +133,7 @@ export async function applyImport(plan: ImportPlan, progress: Progress = () => {
     });
     await breathe();
   }
-  progress('Adding movies', plan.movies.length, plan.movies.length);
+  progress(tr("Adding movies"), plan.movies.length, plan.movies.length);
 
   return result;
 }

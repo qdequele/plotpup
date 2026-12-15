@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
@@ -42,8 +43,8 @@ export function CardRow({
 
   return (
     <View style={{ gap: Spacing.md }}>
-      <Pressable onPress={openAll} style={styles.head} accessibilityRole="button" accessibilityLabel="See all cards">
-        <T variant="section">Cards</T>
+      <Pressable onPress={openAll} style={styles.head} accessibilityRole="button" accessibilityLabel={tr("See all cards")}>
+        <T variant="section">{tr("Cards")}</T>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <T variant="caption">{total ? `${earned.length} / ${total}` : `${earned.length}`}</T>
           <Icon name="chevronRight" size={12} color={Colors.textMuted} />
@@ -65,7 +66,7 @@ export function CardRow({
               <BadgeCard face={c} width={WIDTH} earnedAt={c.earnedAt} locked={locked} shine={false} />
               {locked ? (
                 <T variant="caption" numberOfLines={1} style={{ fontSize: 11 }}>
-                  {progressLabel(c).replace('Best run: ', '')}
+                  {progressLabel(c).replace(tr("Best run: "), '')}
                 </T>
               ) : null}
             </Pressable>

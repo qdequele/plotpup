@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 /**
  * Full history sync with Supabase (`library_items`), so a new phone or a reinstall gets everything back.
  *
@@ -279,7 +280,7 @@ async function apply(rows: RemoteItem[]) {
             `INSERT OR IGNORE INTO shows (id, name, poster_path, backdrop_path, first_air_date, archived, added_at, synced_at, rating, favorited_at)
              VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?)`,
             r.tmdb_id,
-            t?.name ?? 'Untitled show',
+            t?.name ?? tr("Untitled show"),
             t?.poster_path ?? null,
             t?.backdrop_path ?? null,
             t?.year ? `${t.year}` : null,
@@ -308,7 +309,7 @@ async function apply(rows: RemoteItem[]) {
              platform = excluded.platform, company = excluded.company, favorite_character = excluded.favorite_character`,
           {
             $id: r.tmdb_id,
-            $title: d?.title ?? t?.name ?? 'Untitled movie',
+            $title: d?.title ?? t?.name ?? tr("Untitled movie"),
             $poster: d?.poster_path ?? t?.poster_path ?? null,
             $backdrop: d?.backdrop_path ?? t?.backdrop_path ?? null,
             $overview: d?.overview ?? null,

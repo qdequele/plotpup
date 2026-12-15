@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cinépli — Le carnet de séances</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#d3d1c6;color:#172e32;font:16px Helvetica Neue,Arial,sans-serif}
+main{max-width:950px;margin:auto;display:flex;align-items:center;justify-content:space-around;min-height:100svh;padding:40px 20px;gap:40px}
+aside{max-width:335px}small,.meta,time{font: bold 12px 'Courier New',monospace;text-transform:uppercase;letter-spacing:1px}
+.logo{display:inline-block;background:#ff5836;width:88px;height:88px;border-radius:22px;position:relative}
+.logo:before{content:'';position:absolute;inset:23px 15px;background:#fff9e6;transform:rotate(-13deg);clip-path:polygon(0 0,100% 0,100% 58%,68% 100%,0 100%,0 67%,9% 59%,9% 42%,0 33%)}
+.logo:after{content:'';position:absolute;top:44px;left:55px;width:19px;height:18px;background:#172e32;clip-path:polygon(0 0,100% 0,0 100%);transform:rotate(-13deg)}
+h1,h2,h3,p{margin:0}h1{font-size:86px;letter-spacing:-7px;line-height:1.2;font-weight:900}aside p{font-size:22px;letter-spacing:-.7px;line-height:1.28;margin:14px 0 42px}
+aside footer{border-top:1px solid;padding:15px 0;line-height:1.55}
+section{width:390px;max-width:100%;background:#faf6e9;border-radius:36px;border:6px solid #172e32;overflow:hidden;box-shadow:0 24px 45px #182f3225}
+header{display:flex;justify-content:space-between;align-items:center;padding:24px 19px 16px}
+strong{font-size:26px;letter-spacing:-1.8px;font-weight:900}
+nav{display:flex;margin:0 19px;border-bottom:1px solid #a6a99b;gap:23px}
+button{color:inherit;font:inherit;cursor:pointer;background:none;border:0;padding:0;min-height:44px}
+nav button{font-weight:600;font-size:15px;border-bottom:3px solid transparent;color:#5a6664}
+nav [aria-pressed=true]{border-color:#f9512e;color:#172e32}
+article{min-height:542px;padding:24px 18px 0}
+h2{font-size:39px;letter-spacing:-2px;margin-bottom:17px}
+.row{display:flex;gap:14px;align-items:center;padding:14px 0;border-top:1px solid #c9c7bc}
+.poster{position:relative;overflow:hidden;width:67px;height:94px;flex-shrink:0;display:grid;place-items:center;background:#16454b;color:white;font:900 11px Helvetica,Arial;letter-spacing:-.6px}
+.poster b{z-index:1;text-align:center}
+.a{background:repeating-linear-gradient(90deg,#16454b 0 13%,#08303b 13% 17%);align-items:end;padding-bottom:12px}
+.a:before{content:'';position:absolute;width:60%;height:64%;top:9%;background:#b4e1d6;clip-path:polygon(50% 0,79% 12%,85% 40%,100% 56%,82% 58%,80% 75%,58% 76%,63% 100%,0 100%,25% 63%,6% 33%,16% 9%)}
+.b{background:radial-gradient(circle at 50% 60%,#ffb03d 0 17%,#0b2d62 18% 28%,#e0e7e9 29% 33%,#22579b 34%);align-items:start;padding-top:12px}
+.c{background:repeating-radial-gradient(ellipse at 50% 120%,#371b25 0 8px,#ec6745 9px 13px);font:italic 20px Georgia}
+.d{background:linear-gradient(155deg,transparent 58%,#572f27 59%),radial-gradient(circle at 58% 37%,#fff5b9 0 21%,#dc7738 22%);align-items:end;padding-bottom:14px;letter-spacing:3px}
+.info{flex:1;min-width:0}h3{font-size:20px;letter-spacing:-.8px;margin:6px 0 4px;line-height:1.05}
+.info p{font-size:14px;color:#465955}.meta{font-size:11px;letter-spacing:.3px}
+.check{width:44px;height:48px;display:grid;place-items:center;border-left:1px dashed #aaa99d}
+.check span{border:1.5px solid;border-radius:50%;width:29px;height:29px;display:grid;place-items:center;margin-left:10px}
+.check:hover span,.check[aria-pressed=true] span{background:#ff5936;border-color:#ff5936;color:#102729}
+.hero{background:#ff613b;padding:15px 12px;gap:12px;border:0;position:relative;clip-path:polygon(0 0,100% 0,100% calc(100% - 19px),calc(100% - 19px) 100%,0 100%)}
+.hero:after{content:'';position:absolute;right:0;bottom:0;border:10px solid #172e32;border-right-color:transparent;border-bottom-color:transparent}
+.hero .check{border-color:#83301f;height:90px}.hero .check span{background:#172e32;color:white;border:0}.hero p{color:#172e32}
+.hero+.row{margin-top:12px;border:0}
+output{display:flex;justify-content:space-between;align-items:center;padding:0 18px;background:#172e32;color:#faf6e9;font-size:14px;min-height:54px}
+output button{text-decoration:underline}
+@media(max-width:760px){main{flex-direction:column;padding:16px 8px;gap:20px}aside{order:2}section{border:0;border-radius:18px}h1{font-size:62px}nav{gap:16px}article{padding:18px 12px 0}.row{gap:9px}}
+</style>
+<main><aside><i class="logo"></i><h1>Cinépli</h1><p>Tu en étais où&nbsp;?</p>
+<footer>Un coin plié pour retrouver le prochain épisode. Une coche pour passer au suivant.</footer>
+<small>cinepli.com &nbsp; / &nbsp; étude de marque</small></aside>
+<section><header><strong>Cinépli</strong><time>Mar. 15 déc.</time></header>
+<nav><button>À suivre</button><button>Films</button><button>Carnet</button></nav>
+<article></article><output aria-live="polite"></output></section></main>
+<script>
+const items=[
+['Severance','a','S02 · É04','Woe’s Hollow','49 min'],
+['The Bear','b','S02 · É07','Forks','30 min'],
+['Ripley','c','S01 · É02','Seven Mercies','1 h 04'],
+['Dune','d','2021','Denis Villeneuve','2 h 35'],
+['Severance','a','S02 · É05','Trojan’s Horse','47 min'],
+['The Bear','b','S02 · É08','Bolognese','32 min'],
+['Ripley','c','S01 · É03','Sommerso','56 min']
+]
+const nav=[...document.querySelectorAll('nav button')],list=document.querySelector('article'),statusBar=document.querySelector('output')
+let tab=0,seen=[],last=null
+nav.forEach((b,i)=>b.onclick=()=>{tab=i;render()})
+function render(){
+nav.forEach((b,i)=>b.setAttribute('aria-pressed',i===tab))
+let ids=tab===2?[...seen].reverse():tab===1?[3].filter(i=>!seen.includes(i)):[0,1,2].map(i=>seen.includes(i)?i+4:i).filter(i=>!seen.includes(i))
+list.innerHTML='<h2>'+['À reprendre','À voir','Déjà vus'][tab]+'</h2>'
+if(!ids.length)list.innerHTML+='<p>'+ (tab===2?'Les titres cochés apparaîtront ici.':'Tout est vu dans cette démo.')+'</p>'
+ids.forEach((i,n)=>{
+const [title,art,ref,ep,duration]=items[i]
+list.innerHTML+='<div class="row '+(!tab&&!n?'hero':'')+'"><div aria-hidden="true" class="poster '+art+'"><b>'+title.toUpperCase()+'</b></div><div class="info"><div class="meta">'+ref+' · '+duration+'</div><h3>'+title+'</h3><p>'+ep+'</p></div>'+(tab===2?'✓':'<button class="check" data-id="'+i+'" aria-label="Marquer comme vu, '+title+' '+ref+'"><span>✓</span></button>')+'</div>'
+})
+list.querySelectorAll('button').forEach(b=>b.onclick=()=>{last=+b.dataset.id;seen.push(last);render()})
+statusBar.textContent=last===null?'Aperçu interactif · Données de démonstration':items[last][0]+' · '+items[last][2]+' vu'
+if(last!==null){let undo=document.createElement('button');undo.textContent='Annuler';undo.onclick=()=>{seen.pop();last=null;render()};statusBar.append(undo)}
+}
+render()
+</script></html>

@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
@@ -9,11 +10,11 @@ import { imageUrl } from '@/lib/tmdb';
 import { countryName, useWatchCountries, useWatchProviders, type WatchService } from '@/lib/watch-providers';
 
 const GROUPS = [
-  { key: 'stream', label: 'Stream' },
-  { key: 'free', label: 'Free' },
-  { key: 'ads', label: 'Free with ads' },
-  { key: 'rent', label: 'Rent' },
-  { key: 'buy', label: 'Buy' },
+  { key: 'stream', get label() { return tr("Stream"); } },
+  { key: 'free', get label() { return tr("Free"); } },
+  { key: 'ads', get label() { return tr("Free with ads"); } },
+  { key: 'rent', get label() { return tr("Rent"); } },
+  { key: 'buy', get label() { return tr("Buy"); } },
 ] as const;
 
 /**
@@ -35,16 +36,16 @@ export function WhereToWatch({ kind, id }: { kind: 'movie' | 'tv'; id: number })
     <View style={styles.container}>
       <View style={styles.titleRow}>
         <T variant="section" style={{ flex: 1 }}>
-          Where to watch
+          {tr("Where to watch")}
         </T>
-        <Pressable onPress={() => router.push('/country')} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Country: ${country}. Change`}>
+        <Pressable onPress={() => router.push('/country')} hitSlop={8} accessibilityRole="button" accessibilityLabel={tr("Country: {0}. Change", country)}>
           <T variant="caption" color={Colors.accent}>
             {country}
           </T>
         </Pressable>
       </View>
       {groups.length === 0 ? (
-        <T variant="caption">Nothing to stream, rent or buy in this country yet.</T>
+        <T variant="caption">{tr("Nothing to stream, rent or buy in this country yet.")}</T>
       ) : (
         groups.map((g) => (
           <View key={g.key} style={{ gap: Spacing.sm }}>
@@ -58,7 +59,7 @@ export function WhereToWatch({ kind, id }: { kind: 'movie' | 'tv'; id: number })
         ))
       )}
       <T variant="caption" color={Colors.textMuted}>
-        Availability data from JustWatch.{open && groups.length ? ' Tap a service to see its offers.' : ''}
+        {tr("Availability data from JustWatch.")}{open && groups.length ? tr(" Tap a service to see its offers.") : ''}
       </T>
     </View>
   );

@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 import { router } from 'expo-router';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 
@@ -67,7 +68,7 @@ export function TitleRow({
 
 function progressLabel(t: TitleRef | ProfileTitle) {
   if ('status' in t && t.kind === 'tv' && t.status === 'watching' && t.episodes_total) {
-    return `${t.episodes_watched ?? 0}/${t.episodes_total} episodes`;
+    return tr("{0}/{1} episodes", t.episodes_watched ?? 0, t.episodes_total);
   }
   return t.year ? String(t.year) : '';
 }

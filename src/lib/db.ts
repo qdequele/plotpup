@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 /**
  * Local database: everything the user tracks lives on the device in SQLite.
  *
@@ -220,6 +221,7 @@ export type MovieRow = {
 } & WatchDetails;
 
 export type WatchNextItem = ShowRow & {
+  ep_runtime: number | null;
   ep_id: number;
   season: number;
   number: number;
@@ -268,7 +270,7 @@ export function getEpisodes(showId: number) {
 /** For each followed show: the first aired episode not yet watched. */
 export function getWatchNext() {
   return db.getAllAsync<WatchNextItem>(
-    `SELECT s.*, e.id AS ep_id, e.season, e.number, e.name AS ep_name, e.air_date, e.still_path,
+    `SELECT s.*, e.id AS ep_id, e.season, e.number, e.name AS ep_name, e.air_date, e.still_path, e.runtime AS ep_runtime,
        (SELECT COUNT(*) FROM episodes e LEFT JOIN watched_episodes w ON w.episode_id = e.id
           WHERE e.show_id = s.id AND ${AIRED} AND w.episode_id IS NULL) AS remaining,
        (SELECT MAX(watched_at) FROM watched_episodes w WHERE w.show_id = s.id) AS last_watched
@@ -456,10 +458,10 @@ const TABLE = { show: 'shows', movie: 'movies' } as const;
 
 /** Rates a followed show or a saved movie from 1 to 5 stars; null clears the rating. */
 export async function setRating(kind: TitleKind, id: number, rating: number | null) {
-  if (rating !== null && !(Number.isInteger(rating) && rating >= 1 && rating <= 5)) throw new Error('A rating is 1 to 5 stars.');
+  if (rating !== null && !(Number.isInteger(rating) && rating >= 1 && rating <= 5)) throw new Error(tr("A rating is 1 to 5 stars."));
   await transaction(async () => {
     const r = await db.runAsync(`UPDATE ${TABLE[kind]} SET rating = ? WHERE id = ?`, rating, id);
-    if (r.changes === 0) throw new Error(kind === 'show' ? 'Add the show to your shows first.' : 'Add the movie to your movies first.');
+    if (r.changes === 0) throw new Error(kind === 'show' ? tr("Add the show to your shows first.") : tr("Add the movie to your movies first."));
     await touch(kind, id);
   });
 }
@@ -473,7 +475,7 @@ export async function setFavorite(kind: TitleKind, id: number, favorite: boolean
       now,
       id
     );
-    if (r.changes === 0) throw new Error(kind === 'show' ? 'Add the show to your shows first.' : 'Add the movie to your movies first.');
+    if (r.changes === 0) throw new Error(kind === 'show' ? tr("Add the show to your shows first.") : tr("Add the movie to your movies first."));
     await touch(kind, id, null, now);
   });
 }
@@ -488,12 +490,12 @@ export async function setWatchDetails(kind: 'episode' | 'movie', id: number, pat
   await transaction(async () => {
     if (kind === 'episode') {
       const w = await db.getFirstAsync<{ show_id: number }>('SELECT show_id FROM watched_episodes WHERE episode_id = ?', id);
-      if (!w) throw new Error('Mark the episode as watched first.');
+      if (!w) throw new Error(tr("Mark the episode as watched first."));
       await db.runAsync(`UPDATE watched_episodes SET ${set} WHERE episode_id = ?`, ...values, id);
       await touch('episode', id, w.show_id);
     } else {
       const r = await db.runAsync(`UPDATE movies SET ${set} WHERE id = ? AND watched_at IS NOT NULL`, ...values, id);
-      if (r.changes === 0) throw new Error('Mark the movie as watched first.');
+      if (r.changes === 0) throw new Error(tr("Mark the movie as watched first."));
       await touch('movie', id);
     }
   });

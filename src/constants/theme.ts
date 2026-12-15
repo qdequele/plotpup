@@ -1,30 +1,24 @@
 import { Platform } from 'react-native';
 
-/**
- * The "Frame" identity: ink and bone, an editorial serif, one acid highlight.
- * Showframe is dark-only: posters and backdrops read best on a near-black canvas.
- */
 export const Colors = {
-  background: '#101010', // Ink
-  surface: '#1C1C1C', // Graphite
-  surfaceRaised: '#262626',
-  border: '#2E2E2E',
-  text: '#EFEBE2', // Bone
-  textSecondary: '#9A968E', // Smoke
-  textMuted: '#6E6A63',
-  accent: '#C6F432', // Acid
-  onAccent: '#101010', // text and icons drawn on Acid: white on it is unreadable
-  accentSoft: 'rgba(198,244,50,0.14)',
-  success: '#C6F432', // watched = the highlight
-  danger: '#FF6B5E',
+  background: '#FFF8E9',
+  surface: '#FFFDF7',
+  surfaceRaised: '#F4E7D4',
+  border: '#DDCDB9',
+  text: '#382022',
+  textSecondary: '#735143',
+  textMuted: '#806553',
+  accent: '#A33914',
+  onAccent: '#FFFDF7',
+  accentSoft: '#FFE1B7',
+  caramel: '#FFBC58',
+  orange: '#F66B35',
+  success: '#336249',
+  danger: '#AE2837',
 } as const;
 
-/**
- * Instrument Serif (italic) for titles, Inter for everything else. Families are loaded in the root
- * layout; Inter ships one file per weight, so `T` turns a fontWeight into the matching family.
- */
 export const Fonts = {
-  display: 'InstrumentSerif_400Regular_Italic',
+  display: 'Inter_800ExtraBold',
   regular: 'Inter_400Regular',
   medium: 'Inter_500Medium',
   semibold: 'Inter_600SemiBold',
@@ -50,11 +44,10 @@ export const Spacing = {
   xxl: 32,
 } as const;
 
-/** Frame is cut sharp: corners are barely softened. Pills are for counts and avatars only. */
 export const Radius = {
-  sm: 2,
-  md: 4,
-  lg: 6,
+  sm: 10,
+  md: 16,
+  lg: 24,
   pill: 999,
 } as const;
 

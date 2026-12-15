@@ -1,12 +1,11 @@
-# Showframe website
+# PlotPup website
 
-The landing page, privacy policy (`/privacy`) and help page (`/support`) that the App Store listing links to.
-Plain HTML and CSS, no build step. The fonts are the app's own (Instrument Serif and Inter, OFL), served from
-`fonts/` so the site makes no third-party requests.
+Static HTML, CSS and JavaScript. Serve this directory as the site root with
+`python3 -m http.server 8217 --bind 127.0.0.1 --directory website` from the repository root.
+Open http://127.0.0.1:8217/ to test the demo, /support and /privacy.
 
-- **Preview**: `npx serve website` and open the address it prints.
-- **Deploy**: from this folder, `npx vercel@latest` (a preview) or `npx vercel@latest --prod`. `vercel.json`
-  turns on clean URLs (`/privacy` serves `privacy/index.html`).
-- **Before the first deploy**: replace `[[EMAIL]]` (support address) and `[[OPERATOR]]` (who runs the app, for
-  the privacy policy) in `privacy/index.html` and `support/index.html`.
-- **The address** is also in the app (`src/constants/site.ts`, opened from Settings → About): keep the two in step.
+The demo reads a small sample catalogue from catalog.js. Poster and episode images load
+from TMDB. Inter and the animated Pup illustration are hosted locally. Demo state is temporary.
+
+The site uses the existing Vercel clean URLs. Before public launch, verify the support mailbox and link the
+App Store listing. Keep src/constants/site.ts and store.config.json aligned with the live host.

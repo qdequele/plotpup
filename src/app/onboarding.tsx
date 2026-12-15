@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
@@ -13,7 +14,6 @@ import { titleKey, useCollection, useCollections, useLibraryStatus, useMarkSeen,
 type Kind = 'movie' | 'tv';
 const COLUMNS = 3;
 const key = (t: SeenTarget) => titleKey(t.kind, t.tmdb_id);
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /**
  * The first screen after signing in, shown once per account (see onboarding.ts): tap what you have already seen
@@ -55,13 +55,13 @@ export default function OnboardingScreen() {
       onSuccess: (failed) => {
         if (failed.length > 0) {
           Alert.alert(
-            'Some titles were not marked',
-            `${plural(failed.length, 'title', 'titles')} could not be loaded. You can mark them later from Discover.`
+            tr('Some titles were not marked'),
+            tr('Could not load {0}. Try again later in Discover.', failed.length)
           );
         }
         completeOnboarding();
       },
-      onError: (e) => Alert.alert('Something went wrong', e.message),
+      onError: (e) => Alert.alert(tr('Something went wrong'), e.message),
     });
   };
 
@@ -70,10 +70,10 @@ export default function OnboardingScreen() {
   if (broken) {
     return (
       <View style={[styles.center, { paddingBottom: insets.bottom + Spacing.lg }]}>
-        <T variant="title">What have you seen?</T>
-        {collections.error ? <ErrorState error={collections.error} /> : <T variant="caption">The lists are not available right now.</T>}
-        <Button title="Try again" icon="refresh" kind="secondary" loading={collections.isFetching} onPress={() => collections.refetch()} />
-        <Button title="Later" kind="ghost" onPress={deferOnboarding} />
+        <T variant="title">{tr('What have you seen?')}</T>
+        {collections.error ? <ErrorState error={collections.error} /> : <T variant="caption">{tr('The lists are not available right now.')}</T>}
+        <Button title={tr('Try again')} icon="refresh" kind="secondary" loading={collections.isFetching} onPress={() => collections.refetch()} />
+        <Button title={tr('Later')} kind="ghost" onPress={deferOnboarding} />
       </View>
     );
   }
@@ -86,13 +86,12 @@ export default function OnboardingScreen() {
     <View style={{ flex: 1 }}>
       <View style={styles.header}>
         <T variant="caption">
-          Tap everything you have already watched. It fills your profile and your stats, and you can always add more
-          later.
+          {tr('Select what you’ve seen to start your profile and stats. You can add more later.')}
         </T>
         <Segmented
           options={[
-            { key: 'movie', label: movies ? `Movies · ${movies}` : 'Movies' },
-            { key: 'tv', label: shows ? `Series · ${shows}` : 'Series' },
+            { key: 'movie', label: movies ? `${tr('Movies')} · ${movies}` : tr('Movies') },
+            { key: 'tv', label: shows ? `${tr('Shows')} · ${shows}` : tr('Shows') },
           ]}
           value={kind}
           onChange={setKind}
@@ -134,7 +133,7 @@ export default function OnboardingScreen() {
               disabled={seen || mark.isPending}
               accessibilityRole="checkbox"
               accessibilityState={{ checked: selected || seen, disabled: seen }}
-              accessibilityLabel={seen ? `${item.name}, already seen` : item.name}
+              accessibilityLabel={seen ? `${item.name}, ${tr('Already seen')}` : item.name}
               style={({ pressed }) => [{ width: tile }, pressed && { opacity: 0.7 }]}>
               <View>
                 <Poster path={item.poster_path} width={tile} label={item.name} style={(selected || seen) && styles.dim} />
@@ -154,11 +153,11 @@ export default function OnboardingScreen() {
 
       <View style={[styles.bar, { paddingBottom: insets.bottom + Spacing.md }]}>
         {mark.isPending ? (
-          <Button title={`Marking ${Math.min(done + 1, total)} of ${total}…`} loading onPress={() => {}} />
+          <Button title={tr('Marking {0} of {1}…', Math.min(done + 1, total), total)} loading onPress={() => {}} />
         ) : picked.size > 0 ? (
-          <Button title={`Mark ${plural(picked.size, 'title', 'titles')} as seen`} icon="checkCircle" onPress={finish} />
+          <Button title={tr('Mark {0} as seen', picked.size)} icon="checkCircle" onPress={finish} />
         ) : (
-          <Button title="I haven’t seen any of these" kind="secondary" onPress={finish} />
+          <Button title={tr('I haven’t seen any of these')} kind="secondary" onPress={finish} />
         )}
       </View>
     </View>

@@ -1,3 +1,4 @@
+import { tr, locale } from '@/lib/i18n';
 /**
  * One card, big: tilt it with a finger, share it as an image (to X or anywhere) or post about it on X.
  * Opened from the collection, a profile, or on its own right after it was earned (`reveal`), when it flips over.
@@ -16,7 +17,7 @@ import { captureRef } from 'react-native-view-shot';
 import { BadgeCard, CardBack, familyLabel } from '@/components/badge-card';
 import { Button, EmptyState, HeaderClose, Loading, ProgressBar, T } from '@/components/ui';
 import { Colors, Fonts, Spacing } from '@/constants/theme';
-import { cardNumber, progressLabel, RARITIES, shareText, type CardFace } from '@/lib/badges';
+import { localizedFace, cardNumber, progressLabel, RARITIES, shareText, type CardFace } from '@/lib/badges';
 import { markCardSeen, useCards } from '@/lib/badge-store';
 import { useMyProfile, usePublicProfile } from '@/lib/social';
 
@@ -54,7 +55,7 @@ export default function CardScreen() {
     return (
       <>
         <Stack.Screen options={{ title: '', headerLeft: () => <HeaderClose /> }} />
-        <EmptyState icon="badge" title="No such card" message="This card isn’t in the collection." />
+        <EmptyState icon="badge" title={tr("No such card")} message={tr("This card isn’t in the collection.")} />
       </>
     );
   }
@@ -64,8 +65,9 @@ export default function CardScreen() {
 function CardView({ shown, owner, isMine, reveal }: { shown: Shown; owner: string | null; isMine: boolean; reveal: boolean }) {
   const navigation = useNavigation();
   const openCollection = (who: string | null) => leaveForCollection(navigation.getState()?.routes ?? [], who);
-  const { face, earnedAt } = shown;
+  const { face: rawFace, earnedAt } = shown;
   const locked = earnedAt === null;
+  const face = localizedFace(rawFace);
   const rarity = RARITIES[face.rarity];
   const insets = useSafeAreaInsets();
   const { width: screen } = useWindowDimensions();
@@ -118,7 +120,7 @@ function CardView({ shown, owner, isMine, reveal }: { shown: Shown; owner: strin
     transform: [{ perspective: 900 }, { scale: pop.value }, { rotateY: `${flip.value - 180}deg` }],
   }));
 
-  /** The card as a PNG, upright, on the dark stage with its caption. */
+  /** The card as a PNG, upright, on the share background with its caption. */
   async function capture() {
     rx.value = 0;
     ry.value = 0;
@@ -130,10 +132,10 @@ function CardView({ shown, owner, isMine, reveal }: { shown: Shown; owner: strin
     setBusy('image');
     try {
       const uri = await capture();
-      if (!(await Sharing.isAvailableAsync())) throw new Error('Sharing isn’t available on this device.');
+      if (!(await Sharing.isAvailableAsync())) throw new Error(tr("Sharing isn’t available on this device."));
       await Sharing.shareAsync(uri, { mimeType: 'image/png', UTI: 'public.png', dialogTitle: face.title });
     } catch (e) {
-      Alert.alert('Could not share the card', e instanceof Error ? e.message : String(e));
+      Alert.alert(tr("Could not share the card"), e instanceof Error ? e.message : String(e));
     } finally {
       setBusy(null);
     }
@@ -145,7 +147,7 @@ function CardView({ shown, owner, isMine, reveal }: { shown: Shown; owner: strin
       const text = encodeURIComponent(shareText(face, owner));
       await Linking.openURL(`https://x.com/intent/post?text=${text}`);
     } catch (e) {
-      Alert.alert('Could not open X', e instanceof Error ? e.message : String(e));
+      Alert.alert(tr("Could not open X"), e instanceof Error ? e.message : String(e));
     } finally {
       setBusy(null);
     }
@@ -157,8 +159,8 @@ function CardView({ shown, owner, isMine, reveal }: { shown: Shown; owner: strin
 
       {reveal ? (
         <View style={styles.banner}>
-          <T variant="label" color={rarity.color}>
-            New card unlocked
+          <T variant="label" color={Colors.accent}>
+            {tr("New card unlocked")}
           </T>
         </View>
       ) : null}
@@ -172,7 +174,7 @@ function CardView({ shown, owner, isMine, reveal }: { shown: Shown; owner: strin
             <Animated.View
               style={[StyleSheet.absoluteFill, styles.face, front, { shadowColor: rarity.color, borderRadius: (14 * width) / 300 }]}>
               <BadgeCard
-                face={face}
+                face={rawFace}
                 width={width}
                 earnedAt={earnedAt}
                 owner={owner}
@@ -183,8 +185,8 @@ function CardView({ shown, owner, isMine, reveal }: { shown: Shown; owner: strin
           </View>
           {!locked && owner ? (
             <T style={styles.caption}>
-              {`@${owner}’s collection · `}
-              <T style={[styles.caption, { color: Colors.accent }]}>showframe</T>
+              {tr("@{0}’s collection · ", owner)}
+              <T style={[styles.caption, { color: Colors.accent }]}>PlotPup</T>
             </T>
           ) : null}
         </View>
@@ -192,14 +194,14 @@ function CardView({ shown, owner, isMine, reveal }: { shown: Shown; owner: strin
 
       <View style={styles.body}>
         <View style={styles.meta}>
-          <Meta label="Rarity" value={rarity.label} color={rarity.color} />
-          <Meta label="Set" value={familyLabel(face.family)} />
-          <Meta label="Number" value={cardNumber(face.number).replace('No. ', '#')} />
+          <Meta label={tr("Rarity")} value={rarity.label} color={Colors.accent} />
+          <Meta label={tr("Set")} value={familyLabel(face.family)} />
+          <Meta label={tr("Number")} value={cardNumber(face.number).replace('No. ', '#')} />
         </View>
 
         {locked ? (
           <View style={{ gap: Spacing.sm }}>
-            <T style={{ fontWeight: '700' }}>Locked</T>
+            <T style={{ fontWeight: '700' }}>{tr("Locked")}</T>
             <T color={Colors.textSecondary}>{face.description}</T>
             <ProgressBar value={shown.value / shown.target} style={{ marginTop: Spacing.xs }} />
             <T variant="caption">{progressLabel({ ...face, ...shown })}</T>
@@ -207,23 +209,23 @@ function CardView({ shown, owner, isMine, reveal }: { shown: Shown; owner: strin
         ) : (
           <>
             <T color={Colors.textSecondary}>
-              {face.description} Earned on{' '}
-              {new Date(earnedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}.
+              {face.description} {tr("Earned on")}{' '}
+              {new Date(earnedAt).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' })}.
             </T>
             {isMine ? (
               <View style={{ gap: Spacing.md }}>
-                <Button title="Share card" icon="send" loading={busy === 'image'} onPress={shareImage} />
-                <Button title="Post on X" kind="ghost" loading={busy === 'x'} onPress={postOnX} />
+                <Button title={tr("Share card")} icon="send" loading={busy === 'image'} onPress={shareImage} />
+                <Button title={tr("Post on X")} kind="ghost" loading={busy === 'x'} onPress={postOnX} />
                 <T variant="caption" style={{ textAlign: 'center' }}>
-                  “Share card” sends the card as an image: pick X in the list to post it with the picture.
+                  {tr("“Share card” sends the card as an image: pick X in the list to post it with the picture.")}
                 </T>
               </View>
             ) : (
-              <Button title={`See @${owner}’s cards`} kind="secondary" onPress={() => openCollection(owner)} />
+              <Button title={tr("See @{0}’s cards", owner)} kind="secondary" onPress={() => openCollection(owner)} />
             )}
           </>
         )}
-        {isMine ? <Button title="Your collection" kind="ghost" icon="grid" onPress={() => openCollection(null)} /> : null}
+        {isMine ? <Button title={tr("Your collection")} kind="ghost" icon="grid" onPress={() => openCollection(null)} /> : null}
       </View>
     </ScrollView>
   );

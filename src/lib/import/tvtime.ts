@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 /**
  * TV Time's data export (the GDPR request: a zip of CSV files). TV Time never published the format; this
  * follows what the open-source importers document (see fixtures/import/README.md):
@@ -113,7 +114,7 @@ export function parseTvTime(files: ExportFile[]): ImportData {
       if (ok) episodesFromV2++;
       else skipped++;
     }
-    if (skipped) notes.push(`${skipped} episode rows in ${base(v2.name)} had no show, number or date and were skipped.`);
+    if (skipped) notes.push(tr("{0} episode rows in {1} had no show, number or date and were skipped.", skipped, base(v2.name)));
   }
 
   // ---------- Older exports: followed_tv_show.csv and seen_episode*.csv ----------
@@ -156,7 +157,7 @@ export function parseTvTime(files: ExportFile[]): ImportData {
         if (!ok) skipped++;
       }
     }
-    if (skipped) notes.push(`${skipped} rows in the seen-episode files could not be read and were skipped.`);
+    if (skipped) notes.push(tr("{0} rows in the seen-episode files could not be read and were skipped.", skipped));
   }
 
   // ---------- Movies: tracking-prod-records.csv ----------

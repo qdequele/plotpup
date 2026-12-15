@@ -1,4 +1,4 @@
-# Showframe on the App Store
+# PlotPup on the App Store
 
 Everything to fill in on App Store Connect for the first release, and the order to do it in. The app record
 already exists (`ascAppId` 6845740532 in `eas.json`); the bundle identifier stays `com.qdequele.Cinemax`,
@@ -6,25 +6,25 @@ which nobody sees.
 
 ## Before submitting
 
-1. **Rename the app record** to Showframe (App Information → Name). This is also the real availability check
-   for the name: App Store Connect refuses a name another app already uses.
+1. **Check the five listings** in App Store Connect. The PlotPup name and localized copy were verified
+   on 2026-12-16 for en-US, fr-FR, es-ES, de-DE and it. The source is `store.config.json`.
 2. **Deploy the website** (`website/`, see its README) and check `/privacy` and `/support` load. Then make
    sure `SITE_URL` in `src/constants/site.ts` matches the real address.
 3. **Apply the moderation migration and deploy the delete-account function** (they ship with this change):
    the migration runs on merge to `main`; deploy the function with `supabase functions deploy delete-account`.
 4. **Create the review account** (below) and check it signs in with a password on a TestFlight build.
-5. **Push the Supabase email subjects** ("Your Showframe code"): `supabase config push`, or edit them in the
+5. **Push the Supabase email subjects** ("Your PlotPup code"): `supabase config push`, or edit them in the
    dashboard (Authentication → Emails).
-6. **Push the listing to App Store Connect**: `npx eas-cli@latest metadata:push`. It sends `store.config.json`
+6. **Sync future listing changes to App Store Connect**: `npx eas-cli@latest metadata:push`. It sends `store.config.json`
    (name, subtitle, categories, description, keywords, promotional text, URLs) and asks you to sign in to Apple
    the first time. Age rating, App Privacy, copyright and the review contact are still filled in by hand.
-7. **Upload the screenshots** from `store/screenshots/` (below), fill in the listing, pick the TestFlight build, submit.
+7. **Refresh the screenshots for PlotPup** before uploading them from `store/screenshots/` (below), fill in the listing, pick the TestFlight build, submit.
 
 ## App information
 
 | Field | Value |
 | --- | --- |
-| Name | Showframe |
+| Name | PlotPup |
 | Subtitle (30) | TV & movie tracker |
 | Primary category | Entertainment |
 | Secondary category | Lifestyle |
@@ -33,7 +33,7 @@ which nobody sees.
 | Privacy policy URL | https://showframe.vercel.app/privacy |
 | Support URL | https://showframe.vercel.app/support |
 | Marketing URL | https://showframe.vercel.app |
-| Copyright | 2026 [your name or company] |
+| Copyright | 2026 QFactory |
 | Price | Free |
 
 ### Age rating questionnaire
@@ -55,7 +55,7 @@ left out of the catalogue). Apple usually lands on 12+ for these answers; accept
 
 **Description**
 
-> Showframe keeps track of every show and movie you watch.
+> PlotPup keeps track of every show and movie you watch.
 >
 > WATCH NEXT
 > The next aired episode of every show you follow, in one list. One tap marks it watched.
@@ -109,7 +109,7 @@ Tracking: **No** (no data is used for tracking, no ads, no data brokers).
 
 Data collected, all **linked to the user**, none used for tracking:
 
-| Apple data type | What it is in Showframe | Purposes |
+| Apple data type | What it is in PlotPup | Purposes |
 | --- | --- | --- |
 | Contact Info → Email Address | Sign-in email, or Apple's relay address | App Functionality |
 | Contact Info → Name | Display name (from Apple on first sign-in, or typed) | App Functionality |

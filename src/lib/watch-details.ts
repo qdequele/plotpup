@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 /**
  * How a watch went: what it felt like, where it was watched, with whom, and the favourite character.
  * Asked after an episode or a movie is marked watched (two questions), and editable in full on its page.
@@ -8,12 +9,12 @@
  */
 
 export const FEELINGS = [
-  { key: 'loved', emoji: '😍', label: 'Loved it' },
-  { key: 'funny', emoji: '😂', label: 'Funny' },
-  { key: 'shocked', emoji: '😱', label: 'Shocked' },
-  { key: 'tense', emoji: '😬', label: 'Tense' },
-  { key: 'sad', emoji: '😢', label: 'Sad' },
-  { key: 'meh', emoji: '😐', label: 'Meh' },
+  { key: 'loved', emoji: '😍', get label() { return tr("Loved it"); } },
+  { key: 'funny', emoji: '😂', get label() { return tr("Funny"); } },
+  { key: 'shocked', emoji: '😱', get label() { return tr("Shocked"); } },
+  { key: 'tense', emoji: '😬', get label() { return tr("Tense"); } },
+  { key: 'sad', emoji: '😢', get label() { return tr("Sad"); } },
+  { key: 'meh', emoji: '😐', get label() { return tr("Meh"); } },
 ] as const;
 
 export const PLATFORMS = [
@@ -24,16 +25,16 @@ export const PLATFORMS = [
   { key: 'apple', label: 'Apple TV+' },
   { key: 'max', label: 'Max' },
   { key: 'paramount', label: 'Paramount+' },
-  { key: 'cinema', label: 'Cinema', movieOnly: true },
+  { key: 'cinema', get label() { return tr("Cinema"); }, movieOnly: true },
   { key: 'tv', label: 'TV' },
-  { key: 'other', label: 'Other' },
+  { key: 'other', get label() { return tr("Other"); } },
 ] as const;
 
 export const COMPANIONS = [
-  { key: 'alone', label: 'Alone' },
-  { key: 'partner', label: 'My partner' },
-  { key: 'family', label: 'Family' },
-  { key: 'friends', label: 'Friends' },
+  { key: 'alone', get label() { return tr("Alone"); } },
+  { key: 'partner', get label() { return tr("My partner"); } },
+  { key: 'family', get label() { return tr("Family"); } },
+  { key: 'friends', get label() { return tr("Friends"); } },
 ] as const;
 
 export type WatchDetails = {
@@ -74,9 +75,9 @@ export function platformsFor(kind: 'episode' | 'movie') {
 
 /** Checks a change before it is stored; throws on a value the app does not offer. */
 export function checkDetails(patch: Partial<WatchDetails>) {
-  if (patch.reaction != null && feelingsOf(patch.reaction).join(',') !== patch.reaction) throw new Error('Unknown feeling.');
-  if (patch.platform != null && !known(PLATFORMS, patch.platform)) throw new Error('Unknown platform.');
-  if (patch.company != null && !known(COMPANIONS, patch.company)) throw new Error('Unknown company.');
+  if (patch.reaction != null && feelingsOf(patch.reaction).join(',') !== patch.reaction) throw new Error(tr("Unknown feeling."));
+  if (patch.platform != null && !known(PLATFORMS, patch.platform)) throw new Error(tr("Unknown platform."));
+  if (patch.company != null && !known(COMPANIONS, patch.company)) throw new Error(tr("Unknown company."));
   if (patch.favorite_character != null && (patch.favorite_character.trim() === '' || patch.favorite_character.length > CHARACTER_MAX))
-    throw new Error('A favourite character is 1 to 100 characters.');
+    throw new Error(tr("A favourite character is 1 to 100 characters."));
 }
