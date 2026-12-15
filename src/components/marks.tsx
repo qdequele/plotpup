@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 /**
  * What the user thinks of what they watched: star ratings and favourites for shows and movies, and for
  * each watched episode or movie how it went (feelings, where, with whom, favourite character).
@@ -14,7 +15,7 @@ import { useSetFavorite, useSetRating, useSetWatchDetails } from '@/lib/queries'
 import { imageUrl, type CastMember } from '@/lib/tmdb';
 import { COMPANIONS, FEELINGS, feelingOf, feelingsOf, platformsFor, toggleFeeling, type WatchDetails } from '@/lib/watch-details';
 
-const onError = (e: Error) => Alert.alert('Something went wrong', e.message);
+const onError = (e: Error) => Alert.alert(tr("Something went wrong"), e.message);
 
 // ---------- Ratings ----------
 
@@ -23,7 +24,7 @@ const STARS = [1, 2, 3, 4, 5] as const;
 /** Five stars; tapping the current rating again clears it. Read-only without onChange. */
 export function Stars({ value, onChange, size = 26 }: { value: number | null; onChange?: (v: number | null) => void; size?: number }) {
   return (
-    <View style={{ flexDirection: 'row', gap: onChange ? 6 : 2 }} accessibilityRole={onChange ? 'adjustable' : 'image'} accessibilityLabel={value ? `${value} of 5 stars` : 'Not rated'}>
+    <View style={{ flexDirection: 'row', gap: onChange ? 6 : 2 }} accessibilityRole={onChange ? 'adjustable' : 'image'} accessibilityLabel={value ? tr("{0} of 5 stars", value) : tr("Not rated")}>
       {STARS.map((n) => {
         const on = value != null && n <= value;
         const star = <Icon name={on ? 'star' : 'starEmpty'} size={size} color={on ? Colors.accent : Colors.textMuted} />;
@@ -33,7 +34,7 @@ export function Stars({ value, onChange, size = 26 }: { value: number | null; on
             key={n}
             hitSlop={4}
             onPress={() => onChange(value === n ? null : n)}
-            accessibilityLabel={`${n} star${n > 1 ? 's' : ''}`}
+            accessibilityLabel={tr("{0} star{1}", n, n > 1 ? 's' : '')}
             style={({ pressed }) => pressed && { transform: [{ scale: 0.85 }] }}>
             {star}
           </Pressable>
@@ -49,7 +50,7 @@ export function RatingRow({ kind, id, rating }: { kind: TitleKind; id: number; r
   return (
     <View style={styles.ratingRow}>
       <T variant="label" style={{ flex: 1 }}>
-        Your rating
+        {tr("Your rating")}
       </T>
       <Stars value={rating} onChange={(v) => set.mutate({ kind, id, rating: v }, { onError })} />
     </View>
@@ -65,7 +66,7 @@ export function FavoriteButton({ kind, id, favorite }: { kind: TitleKind; id: nu
       style={{ flex: 1 }}
       kind={favorite ? 'secondary' : 'ghost'}
       icon={favorite ? 'heartFill' : 'heart'}
-      title={favorite ? 'Favourite' : 'Add to favourites'}
+      title={favorite ? tr("Favourite") : tr("Add to favourites")}
       onPress={() => set.mutate({ kind, id, favorite: !favorite }, { onError })}
     />
   );
@@ -124,7 +125,7 @@ function CharacterChoices({ cast, value, onPick }: { cast: CastMember[]; value: 
             key={`${c.id}-${c.character}`}
             onPress={() => onPick(on ? null : c.character)}
             accessibilityRole="button"
-            accessibilityLabel={c.name ? `${c.character}, played by ${c.name}` : c.character}
+            accessibilityLabel={c.name ? tr("{0}, played by {1}", c.character, c.name) : c.character}
             accessibilityState={{ selected: on }}
             style={({ pressed }) => [styles.person, on && styles.chipOn, pressed && { transform: [{ scale: 0.95 }] }]}>
             {c.profile_path ? (
@@ -168,21 +169,21 @@ export function WatchDetailsForm({ kind, id, details, cast }: { kind: WatchKind;
   const single = (field: 'platform' | 'company') => (key: string) => save({ [field]: details[field] === key ? null : key });
   return (
     <View style={{ gap: Spacing.md }}>
-      <Question label="How was it?">
+      <Question label={tr("How was it?")}>
         <Choices
           options={FEELINGS}
           selected={(k) => feelingsOf(details.reaction).includes(k)}
           onPick={(k) => save({ reaction: toggleFeeling(details.reaction, k) })}
         />
       </Question>
-      <Question label="Where did you watch it?">
+      <Question label={tr("Where did you watch it?")}>
         <Choices options={platformsFor(kind)} selected={(k) => details.platform === k} onPick={single('platform')} />
       </Question>
-      <Question label="Who with?">
+      <Question label={tr("Who with?")}>
         <Choices options={COMPANIONS} selected={(k) => details.company === k} onPick={single('company')} />
       </Question>
       {cast.length > 0 || details.favorite_character ? (
-        <Question label="Favourite character">
+        <Question label={tr("Favourite character")}>
           <CharacterChoices cast={cast} value={details.favorite_character} onPick={(favorite_character) => save({ favorite_character })} />
         </Question>
       ) : null}
@@ -234,12 +235,12 @@ export function WatchPrompt({ bottom }: { bottom: number }) {
     <Animated.View key={current.at} entering={FadeInDown.duration(180)} exiting={FadeOutDown.duration(150)} style={[styles.prompt, { bottom }]}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
         <T variant="label" color={Colors.text} style={{ flex: 1 }} numberOfLines={1}>
-          {first ? `How was ${current.title}?` : 'Where did you watch it?'}
+          {first ? tr("How was {0}?", current.title) : tr("Where did you watch it?")}
         </T>
         <T variant="caption" color={Colors.textMuted}>
           {current.step + 1}/2
         </T>
-        <Pressable onPress={next} hitSlop={10} accessibilityLabel={first ? 'Skip' : 'Dismiss'}>
+        <Pressable onPress={next} hitSlop={10} accessibilityLabel={first ? tr("Skip") : tr("Dismiss")}>
           <Icon name="close" size={18} color={Colors.textMuted} />
         </Pressable>
       </View>
@@ -253,7 +254,7 @@ export function WatchPrompt({ bottom }: { bottom: number }) {
       />
       {first ? null : (
         <T variant="caption" color={Colors.textMuted}>
-          Who you watched it with and your favourite character are on {current.kind === 'movie' ? 'this page' : 'the episode, on the show page'}.
+          {tr("Who you watched it with and your favourite character are on")} {current.kind === 'movie' ? tr("this page") : tr("the episode, on the show page")}.
         </T>
       )}
     </Animated.View>

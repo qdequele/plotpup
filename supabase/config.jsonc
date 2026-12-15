@@ -285,8 +285,8 @@
       // Uncomment to customize email template
       // The app signs in with a typed code, so both emails carry {{ .Token }} (new accounts get "confirmation").
       "template": {
-        "confirmation": { "subject": "Your Showframe code", "content_path": "./supabase/templates/confirmation.html" },
-        "magic_link": { "subject": "Your Showframe code", "content_path": "./supabase/templates/magic_link.html" }
+        "confirmation": { "subject": "Your PlotPup code", "content_path": "./supabase/templates/confirmation.html" },
+        "magic_link": { "subject": "Your PlotPup code", "content_path": "./supabase/templates/magic_link.html" }
       },
 
       // Uncomment to customize notification email template

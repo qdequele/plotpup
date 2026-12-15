@@ -1,4 +1,8 @@
-/** The Showframe website (website/ in this repository): the privacy policy and support pages App Review asks for. */
+import { locale } from '@/lib/i18n';
+
 export const SITE_URL = 'https://showframe.vercel.app';
-export const PRIVACY_URL = `${SITE_URL}/privacy`;
-export const SUPPORT_URL = `${SITE_URL}/support`;
+
+export function sitePage(page: 'privacy' | 'support') {
+  const language = locale();
+  return `${SITE_URL}${language === 'en' ? '' : '/' + language}/${page}/?lang=${language}`;
+}

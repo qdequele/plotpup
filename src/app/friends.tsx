@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -19,7 +20,7 @@ export default function FriendsScreen() {
   const action = useFriendAction();
 
   const run = (a: 'add' | 'accept' | 'remove', id: string) =>
-    action.mutate({ action: a, id }, { onError: (e) => Alert.alert('Something went wrong', e.message) });
+    action.mutate({ action: a, id }, { onError: (e) => Alert.alert(tr("Something went wrong"), e.message) });
 
   const incoming = friendships?.filter((f) => f.incoming) ?? [];
   const friends = friendships?.filter((f) => f.status === 'accepted') ?? [];
@@ -35,50 +36,50 @@ export default function FriendsScreen() {
       <Field
         value={query}
         onChangeText={setQuery}
-        placeholder="Find people by name or username"
+        placeholder={tr("Find people by name or username")}
         autoCapitalize="none"
         clearButtonMode="while-editing"
         returnKeyType="search"
       />
 
       {searching ? (
-        <Section title="People">
+        <Section title={tr("People")}>
           {(search.data ?? []).filter((p) => !blocked?.includes(p.id)).map((p) => {
             const f = known.get(p.id);
             return (
               <PersonRow key={p.id} person={p}>
                 {!f ? (
-                  <Button title="Add" icon="plus" kind="secondary" onPress={() => run('add', p.id)} />
+                  <Button title={tr("Add")} icon="plus" kind="secondary" onPress={() => run('add', p.id)} />
                 ) : f.status === 'accepted' ? (
-                  <T variant="caption">Friends</T>
+                  <T variant="caption">{tr("Friends")}</T>
                 ) : f.incoming ? (
-                  <Button title="Accept" onPress={() => run('accept', p.id)} />
+                  <Button title={tr("Accept")} onPress={() => run('accept', p.id)} />
                 ) : (
-                  <T variant="caption">Request sent</T>
+                  <T variant="caption">{tr("Request sent")}</T>
                 )}
               </PersonRow>
             );
           })}
-          {search.data?.length === 0 ? <T variant="caption">Nobody matches “{query.trim()}”.</T> : null}
+          {search.data?.length === 0 ? <T variant="caption">{tr("Nobody matches “")}{query.trim()}”.</T> : null}
         </Section>
       ) : isLoading ? (
         <Loading />
       ) : (
         <>
           {incoming.length > 0 ? (
-            <Section title="Friend requests">
+            <Section title={tr("Friend requests")}>
               {incoming.map((f) => (
                 <PersonRow key={f.other.id} person={f.other}>
                   <View style={{ flexDirection: 'row', gap: Spacing.sm }}>
-                    <Button title="Accept" onPress={() => run('accept', f.other.id)} />
-                    <Button title="Decline" kind="ghost" onPress={() => run('remove', f.other.id)} />
+                    <Button title={tr("Accept")} onPress={() => run('accept', f.other.id)} />
+                    <Button title={tr("Decline")} kind="ghost" onPress={() => run('remove', f.other.id)} />
                   </View>
                 </PersonRow>
               ))}
             </Section>
           ) : null}
 
-          <Section title={`Friends (${friends.length})`}>
+          <Section title={tr("Friends ({0})", friends.length)}>
             {friends.map((f) => (
               <PersonRow key={f.other.id} person={f.other}>
                 <Icon name="chevronRight" size={14} color={Colors.textMuted} />
@@ -86,17 +87,16 @@ export default function FriendsScreen() {
             ))}
             {friends.length === 0 ? (
               <T variant="caption">
-                Search for a friend’s username above. Once they accept, you can see each other’s profiles and send
-                recommendations.
+                {tr("Search for a friend’s username above. Once they accept, you can see each other’s profiles and send recommendations.")}
               </T>
             ) : null}
           </Section>
 
           {sent.length > 0 ? (
-            <Section title="Waiting for an answer">
+            <Section title={tr("Waiting for an answer")}>
               {sent.map((f) => (
                 <PersonRow key={f.other.id} person={f.other}>
-                  <Button title="Cancel" kind="ghost" onPress={() => run('remove', f.other.id)} />
+                  <Button title={tr("Cancel")} kind="ghost" onPress={() => run('remove', f.other.id)} />
                 </PersonRow>
               ))}
             </Section>

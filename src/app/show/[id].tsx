@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { ActionSheetIOS, Alert, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -66,17 +67,17 @@ export default function ShowScreen() {
             <View style={{ gap: 6 }}>
               <ProgressBar value={aired.length ? watchedCount / aired.length : 0} style={{ height: 3 }} />
               <T variant="caption">
-                {watchedCount} of {aired.length} aired episodes watched
-                {local.data?.archived ? ' · Archived' : ''}
+                {watchedCount} {tr("of")} {aired.length} {tr("aired episodes watched")}
+                {local.data?.archived ? tr(" · Archived") : ''}
               </T>
             </View>
           ) : (
             <Button
-              title="Add to my shows"
+              title={tr("Add to my shows")}
               icon="plus"
               loading={follow.isPending}
               onPress={() =>
-                follow.mutate(id, { onError: (e) => Alert.alert('Could not add show', e.message) })
+                follow.mutate(id, { onError: (e) => Alert.alert(tr("Could not add show"), e.message) })
               }
             />
           )}
@@ -100,7 +101,7 @@ export default function ShowScreen() {
           <Seasons showId={id} episodes={episodes.data ?? []} cast={tv.data?.cast ?? []} />
         ) : tv.data ? (
           <View style={{ padding: Spacing.lg, gap: Spacing.sm }}>
-            <T variant="section">Seasons</T>
+            <T variant="section">{tr("Seasons")}</T>
             {tv.data.seasons
               .filter((s) => s.season_number > 0)
               .map((s) => (
@@ -137,16 +138,16 @@ function ShowMenu({ id, name, archived }: { id: number; name: string; archived: 
   const unfollow = useUnfollowShow();
 
   const actions = [
-    { label: 'Refresh episodes', run: () => refresh.mutate(id, { onError: (e) => Alert.alert('Refresh failed', e.message) }) },
-    { label: archived ? 'Unarchive' : 'Archive (stop watching)', run: () => archive.mutate({ id, archived: !archived }) },
+    { label: tr("Refresh episodes"), run: () => refresh.mutate(id, { onError: (e) => Alert.alert(tr("Refresh failed"), e.message) }) },
+    { label: archived ? tr("Unarchive") : tr("Archive (stop watching)"), run: () => archive.mutate({ id, archived: !archived }) },
     {
-      label: 'Remove show',
+      label: tr("Remove show"),
       destructive: true,
       run: () =>
-        Alert.alert(`Remove ${name}?`, 'Your watch history for this show will be deleted.', [
-          { text: 'Cancel', style: 'cancel' },
+        Alert.alert(tr("Remove {0}?", name), tr("Your watch history for this show will be deleted."), [
+          { text: tr("Cancel"), style: 'cancel' },
           {
-            text: 'Remove',
+            text: tr("Remove"),
             style: 'destructive',
             onPress: () => unfollow.mutate(id, { onSuccess: () => router.back() }),
           },
@@ -159,23 +160,23 @@ function ShowMenu({ id, name, archived }: { id: number; name: string; archived: 
       ActionSheetIOS.showActionSheetWithOptions(
         {
           title: name,
-          options: [...actions.map((a) => a.label), 'Cancel'],
+          options: [...actions.map((a) => a.label), tr("Cancel")],
           destructiveButtonIndex: actions.findIndex((a) => a.destructive),
           cancelButtonIndex: actions.length,
-          userInterfaceStyle: 'dark',
+          userInterfaceStyle: 'light',
         },
         (i) => actions[i]?.run()
       );
     } else {
       Alert.alert(name, undefined, [
         ...actions.map((a) => ({ text: a.label, onPress: a.run, style: a.destructive ? ('destructive' as const) : undefined })),
-        { text: 'Cancel', style: 'cancel' },
+        { text: tr("Cancel"), style: 'cancel' },
       ]);
     }
   };
 
   return (
-    <Pressable onPress={open} hitSlop={10} accessibilityLabel="Show options" style={styles.menuButton}>
+    <Pressable onPress={open} hitSlop={10} accessibilityLabel={tr("Show options")} style={styles.menuButton}>
       <Icon name="more" size={22} color={Colors.text} />
     </Pressable>
   );
@@ -221,9 +222,9 @@ function Seasons({ showId, episodes, cast }: { showId: number; episodes: Episode
         (e.season < ep.season || (e.season === ep.season && e.number <= ep.number))
     );
     if (before.length === 0) return;
-    Alert.alert('Mark as watched', `Mark ${before.length} episode${before.length > 1 ? 's' : ''} up to ${episodeCode(ep.season, ep.number)} as watched?`, [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Mark watched', onPress: () => mark(before, true) },
+    Alert.alert(tr("Mark as watched"), tr("Mark {0} episode{1} up to {2} as watched?", before.length, before.length > 1 ? 's' : '', episodeCode(ep.season, ep.number)), [
+      { text: tr("Cancel"), style: 'cancel' },
+      { text: tr("Mark watched"), onPress: () => mark(before, true) },
     ]);
   };
 
@@ -237,23 +238,21 @@ function Seasons({ showId, episodes, cast }: { showId: number; episodes: Episode
     if (n === 0 || earlier.length === 0) return mark(unwatched, true);
     const seasonsBefore = new Set(earlier.map((e) => e.season)).size;
     Alert.alert(
-      `Mark season ${n} as watched`,
-      `You also have ${earlier.length} unwatched episode${earlier.length > 1 ? 's' : ''} in ${
-        seasonsBefore > 1 ? `${seasonsBefore} earlier seasons` : 'an earlier season'
-      }. Mark ${seasonsBefore > 1 ? 'them' : 'it'} as watched too?`,
+      tr("Mark season {0} as watched", n),
+      tr("You also have {0} unwatched episode{1} in {2}. Mark {3} as watched too?", earlier.length, earlier.length > 1 ? 's' : '', seasonsBefore > 1 ? tr("{0} earlier seasons", seasonsBefore) : tr("an earlier season"), seasonsBefore > 1 ? 'them' : 'it'),
       [
-        { text: 'Cancel', style: 'cancel' },
-        { text: `Only season ${n}`, onPress: () => mark(unwatched, true) },
-        { text: `Seasons 1–${n}`, onPress: () => mark([...earlier, ...unwatched], true) },
+        { text: tr("Cancel"), style: 'cancel' },
+        { text: tr("Only season {0}", n), onPress: () => mark(unwatched, true) },
+        { text: tr("Seasons 1–{0}", n), onPress: () => mark([...earlier, ...unwatched], true) },
       ]
     );
   };
 
   return (
     <View style={{ padding: Spacing.lg, gap: Spacing.sm }}>
-      <T variant="section">Episodes</T>
+      <T variant="section">{tr("Episodes")}</T>
       <T variant="caption" color={Colors.textMuted}>
-        Tip: long-press an episode’s check to mark everything before it as watched.
+        {tr("Tip: long-press an episode’s check to mark everything before it as watched.")}
       </T>
       {seasons.map(([n, eps]) => {
         const airedEps = eps.filter((e) => e.air_date && e.air_date <= today);
@@ -266,7 +265,7 @@ function Seasons({ showId, episodes, cast }: { showId: number; episodes: Episode
               <View style={{ transform: [{ rotate: isOpen ? '0deg' : '-90deg' }] }}>
                 <Icon name="chevronDown" size={14} color={Colors.textSecondary} />
               </View>
-              <T style={{ flex: 1, fontWeight: '700' }}>{n === 0 ? 'Specials' : `Season ${n}`}</T>
+              <T style={{ flex: 1, fontWeight: '700' }}>{n === 0 ? tr("Specials") : tr("Season {0}", n)}</T>
               <T variant="caption">
                 {watched}/{airedEps.length}
               </T>
@@ -332,7 +331,7 @@ function EpisodeItem({
           <T color={Colors.accent} style={{ fontWeight: '700' }}>
             {ep.number}.{' '}
           </T>
-          {ep.name || `Episode ${ep.number}`}
+          {ep.name || tr("Episode {0}", ep.number)}
         </T>
         <T variant="caption" color={Colors.textMuted}>
           {formatDate(ep.air_date)}
@@ -349,7 +348,7 @@ function EpisodeItem({
         ) : null}
       </View>
       {feelings && !expanded ? (
-        <T style={{ fontSize: 18 }} accessibilityLabel="Your feelings">
+        <T style={{ fontSize: 18 }} accessibilityLabel={tr("Your feelings")}>
           {feelings}
         </T>
       ) : null}
@@ -358,7 +357,7 @@ function EpisodeItem({
       ) : (
         <View style={styles.soon}>
           <T variant="caption" style={{ fontSize: 11, fontWeight: '700' }}>
-            SOON
+            {tr("SOON")}
           </T>
         </View>
       )}

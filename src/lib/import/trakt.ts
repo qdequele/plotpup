@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 /**
  * Trakt exports: the JSON files of Trakt's own data export, or what export tools save from the Trakt API
  * (sync/history, sync/watched/shows, sync/watched/movies, sync/watchlist). File names differ between
@@ -90,7 +91,7 @@ export function parseTrakt(files: ExportFile[]): ImportData {
         }
       }
     } else if ('listed_at' in e && (isObj(e.movie) || isObj(e.show))) {
-      // Watchlist entry. Seasons and episodes on the watchlist have no place in Showframe.
+      // Watchlist entry. Seasons and episodes on the watchlist have no place in PlotPup.
       const at = date(e.listed_at);
       if (e.type === 'movie' || (!e.type && isObj(e.movie))) {
         const movie = movieOf(e.movie as Title);
@@ -121,10 +122,10 @@ export function parseTrakt(files: ExportFile[]): ImportData {
     try {
       walk(JSON.parse(f.text), 0);
     } catch {
-      notes.push(`${f.name.split('/').pop()} is not valid JSON and was skipped.`);
+      notes.push(tr("{0} is not valid JSON and was skipped.", f.name.split('/').pop()));
     }
   }
-  if (ignored) notes.push(`${ignored} ${ignored === 1 ? 'entry' : 'entries'} (seasons on the watchlist, collections, …) skipped: Showframe has no place for them.`);
+  if (ignored) notes.push(tr("{0} {1} (seasons on the watchlist, collections, …) skipped: PlotPup has no place for them.", ignored, ignored === 1 ? 'entry' : 'entries'));
 
   return { source: 'trakt', shows: [...shows.values()], episodes: [...episodes.values()], movies: [...movies.values()], notes };
 }

@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 import { useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, Switch, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,9 +14,9 @@ const COLUMNS = 3;
 const key = (t: SeenTarget) => titleKey(t.kind, t.tmdb_id);
 
 const BADGE: Record<TitleStatus, { icon: IconName; label: string }> = {
-  seen: { icon: 'check', label: 'Seen' },
-  watching: { icon: 'eye', label: 'Watching' },
-  watchlist: { icon: 'bookmarkFill', label: 'To watch' },
+  seen: { icon: 'check', get label() { return tr("Seen"); } },
+  watching: { icon: 'eye', get label() { return tr("Watching"); } },
+  watchlist: { icon: 'bookmarkFill', get label() { return tr("To watch"); } },
 };
 
 /**
@@ -66,15 +67,15 @@ export default function BulkSeenScreen() {
       onSuccess: (failed) => {
         setPicked(new Map(failed.map((f) => [key(f), f])));
         if (failed.length > 0) {
-          Alert.alert('Some titles failed', `${failed.length} could not be loaded from TMDB. They are still selected; try again.`);
+          Alert.alert(tr("Some titles failed"), tr("{0} could not be loaded from TMDB. They are still selected; try again.", failed.length));
         }
       },
-      onError: (e) => Alert.alert('Something went wrong', e.message),
+      onError: (e) => Alert.alert(tr("Something went wrong"), e.message),
     });
   };
 
   if (!meiliConfigured) {
-    return <EmptyState icon="grid" title="Search is not set up" message="This screen browses the Meilisearch index." />;
+    return <EmptyState icon="grid" title={tr("Search is not set up")} message={tr("This screen browses the Meilisearch index.")} />;
   }
 
   const loading = browse.isLoading || !exclude;
@@ -95,13 +96,12 @@ export default function BulkSeenScreen() {
         ListHeaderComponent={
           <View style={{ gap: Spacing.md, marginBottom: Spacing.sm }}>
             <T variant="caption">
-              Tap everything you have already watched, then mark it all at once. Long-press a poster to choose to watch,
-              seen until a season, or to rate it.
+              {tr("Tap everything you have already watched, then mark it all at once. Long-press a poster to choose to watch, seen until a season, or to rate it.")}
             </T>
             <Segmented
               options={[
-                { key: 'tv', label: 'Shows' },
-                { key: 'movie', label: 'Movies' },
+                { key: 'tv', label: tr("Shows") },
+                { key: 'movie', label: tr("Movies") },
               ]}
               value={kind}
               onChange={setKind}
@@ -109,22 +109,22 @@ export default function BulkSeenScreen() {
             <Field
               value={query}
               onChangeText={setQuery}
-              placeholder={kind === 'tv' ? 'Search shows' : 'Search movies'}
+              placeholder={kind === 'tv' ? tr("Search shows") : tr("Search movies")}
               autoCapitalize="none"
               clearButtonMode="while-editing"
               returnKeyType="search"
             />
             <View style={styles.filter}>
               <View style={{ flex: 1 }}>
-                <T style={{ fontWeight: '600' }}>Only titles not marked yet</T>
-                <T variant="caption">Hides what you’ve seen, are watching or want to watch.</T>
+                <T style={{ fontWeight: '600' }}>{tr("Only titles not marked yet")}</T>
+                <T variant="caption">{tr("Hides what you’ve seen, are watching or want to watch.")}</T>
               </View>
               <Switch
                 value={onlyNew}
                 onValueChange={setOnlyNew}
                 trackColor={{ true: Colors.accent, false: Colors.border }}
                 thumbColor={Colors.text}
-                accessibilityLabel="Only titles not marked yet"
+                accessibilityLabel={tr("Only titles not marked yet")}
               />
             </View>
           </View>
@@ -135,7 +135,7 @@ export default function BulkSeenScreen() {
           ) : loading || browse.isFetchingNextPage ? (
             <ActivityIndicator />
           ) : (
-            <T variant="caption">{onlyNew && all.length > 0 ? 'You’ve marked everything here.' : 'No matches.'}</T>
+            <T variant="caption">{onlyNew && all.length > 0 ? tr("You’ve marked everything here.") : tr("No matches.")}</T>
           )
         }
         ListFooterComponent={browse.isFetchingNextPage && items.length > 0 ? <ActivityIndicator style={{ marginTop: Spacing.lg }} /> : undefined}
@@ -153,7 +153,7 @@ export default function BulkSeenScreen() {
               accessibilityRole="checkbox"
               accessibilityState={{ checked: selected || status === 'seen' }}
               accessibilityLabel={badge ? `${item.name}, ${badge.label}` : item.name}
-              accessibilityHint="Long-press for more choices"
+              accessibilityHint={tr("Long-press for more choices")}
               style={({ pressed }) => [{ width: tile }, pressed && { opacity: 0.7 }]}>
               <View>
                 <Poster path={item.poster_path} width={tile} label={item.name} style={(selected || status === 'seen') && styles.dim} />
@@ -178,7 +178,7 @@ export default function BulkSeenScreen() {
       {picked.size > 0 || mark.isPending ? (
         <View style={[styles.bar, { paddingBottom: insets.bottom + Spacing.md }]}>
           <Button
-            title={mark.isPending ? `Marking ${Math.min(done + 1, mark.variables?.length ?? 1)} of ${mark.variables?.length ?? picked.size}…` : `Mark ${picked.size} as seen`}
+            title={mark.isPending ? tr("Marking {0} of {1}…", Math.min(done + 1, mark.variables?.length ?? 1), mark.variables?.length ?? picked.size) : tr("Mark {0} as seen", picked.size)}
             icon="checkCircle"
             loading={mark.isPending}
             onPress={submit}

@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
@@ -24,6 +25,7 @@ import { imageUrl } from '@/lib/tmdb';
 
 /** One name per icon, mapped to an SF Symbol on iOS and a Material Symbol on Android. */
 const ICONS = {
+  paw: { ios: 'pawprint.fill', android: 'pets' },
   check: { ios: 'checkmark', android: 'check' },
   checkCircle: { ios: 'checkmark.circle.fill', android: 'check_circle' },
   circle: { ios: 'circle', android: 'radio_button_unchecked' },
@@ -83,9 +85,9 @@ export function T({
 }
 
 const text = StyleSheet.create({
-  largeTitle: { color: Colors.text, fontSize: 40, lineHeight: 44, fontFamily: Fonts.display },
-  title: { color: Colors.text, fontSize: 28, lineHeight: 32, fontFamily: Fonts.display },
-  section: { color: Colors.text, fontSize: 26, lineHeight: 30, fontFamily: Fonts.display },
+  largeTitle: { color: Colors.text, fontSize: 31, lineHeight: 38, letterSpacing: -1.3, fontFamily: Fonts.display },
+  title: { color: Colors.text, fontSize: 25, lineHeight: 30, letterSpacing: -0.8, fontFamily: Fonts.display },
+  section: { color: Colors.text, fontSize: 21, lineHeight: 27, letterSpacing: -0.6, fontFamily: Fonts.display },
   heading: { color: Colors.text, fontSize: 17, fontWeight: '700' },
   body: { color: Colors.text, fontSize: 15, lineHeight: 21 },
   caption: { color: Colors.textSecondary, fontSize: 13 },
@@ -100,10 +102,13 @@ export function useTabInsets() {
   return { top: insets.top + Spacing.sm, bottom: insets.bottom + TabBarInset + Spacing.lg };
 }
 
-export function ScreenTitle({ title, right }: { title: string; right?: ReactNode }) {
+export function ScreenTitle({ title, right, branded = false }: { title: string; right?: ReactNode; branded?: boolean }) {
   return (
     <View style={styles.screenTitle}>
-      <T variant="largeTitle">{title}</T>
+      <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
+        {branded && <Icon name="paw" size={29} color={Colors.orange} />}
+        <T variant="largeTitle" style={{ flexShrink: 1 }}>{title}</T>
+      </View>
       {right}
     </View>
   );
@@ -119,7 +124,7 @@ export function closeModal() {
 /** Closes a modal: a plain X, like the back chevron. Pass a title only for a real action (such as "Sign out"). */
 export function HeaderClose({ title, onPress = closeModal }: { title?: string; onPress?: () => void }) {
   return (
-    <Pressable onPress={onPress} hitSlop={12} accessibilityRole="button" accessibilityLabel={title ?? 'Close'}>
+    <Pressable onPress={onPress} hitSlop={12} accessibilityRole="button" accessibilityLabel={title ?? tr("Close")}>
       {title ? (
         <T style={{ color: Colors.accent, fontWeight: '600', fontSize: 17 }}>{title}</T>
       ) : (
@@ -131,7 +136,7 @@ export function HeaderClose({ title, onPress = closeModal }: { title?: string; o
 
 // ---------- The Frame motif ----------
 
-/** Viewfinder corners around its children: the mark of the Showframe identity. */
+/** Viewfinder corners around its children: used for collectible artwork. */
 export function Viewfinder({
   size,
   thickness = 2,
@@ -158,15 +163,14 @@ export function Viewfinder({
   );
 }
 
-/** The Showframe mark: viewfinder corners in bone around an acid dot. */
 export function Logo({ size = 56 }: { size?: number }) {
-  const dot = Math.round(size * 0.2);
   return (
-    <View accessible accessibilityRole="image" accessibilityLabel="Showframe">
-      <Viewfinder size={size} thickness={Math.max(2, Math.round(size * 0.07))}>
-        <View style={{ width: dot, height: dot, borderRadius: dot / 2, backgroundColor: Colors.accent }} />
-      </Viewfinder>
-    </View>
+    <Image
+      source={require('../../assets/plotpup/puppy.png')}
+      accessibilityLabel="PlotPup"
+      contentFit="contain"
+      style={{ width: size, height: size }}
+    />
   );
 }
 
@@ -215,7 +219,7 @@ export function ProgressBar({ value, style }: { value: number; style?: StyleProp
   const pct = Math.max(0, Math.min(1, value));
   return (
     <View style={[styles.progressTrack, style]}>
-      <View style={[styles.progressFill, { width: `${pct * 100}%`, backgroundColor: pct >= 1 ? Colors.success : Colors.accent }]} />
+      <View style={[styles.progressFill, { width: `${pct * 100}%`, backgroundColor: pct >= 1 ? Colors.success : Colors.orange }]} />
     </View>
   );
 }
@@ -242,7 +246,7 @@ export function Segmented<K extends string>({
             style={[styles.segment, active && styles.segmentActive]}
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}>
-            <T style={{ fontWeight: '600', color: active ? Colors.text : Colors.textSecondary }}>
+            <T style={{ fontSize: 13, textAlign: 'center', fontWeight: '700', color: active ? Colors.background : Colors.textSecondary }}>
               {o.label}
             </T>
           </Pressable>
@@ -276,19 +280,19 @@ export function Button({
       disabled={disabled || loading}
       style={({ pressed }) => [
         styles.button,
-        kind === 'primary' && { backgroundColor: Colors.accent },
+        kind === 'primary' && { backgroundColor: Colors.text },
         kind === 'secondary' && { backgroundColor: Colors.surfaceRaised },
         kind === 'ghost' && { backgroundColor: 'transparent', borderWidth: 1, borderColor: Colors.border },
         (pressed || disabled) && { opacity: 0.6 },
         style,
       ]}>
       {loading ? <ActivityIndicator color={fg} /> : icon ? <Icon name={icon} size={16} color={fg} /> : null}
-      <T style={{ color: fg, fontWeight: '600' }}>{title}</T>
+      <T style={{ color: fg, fontWeight: '600', flexShrink: 1, textAlign: 'center' }}>{title}</T>
     </Pressable>
   );
 }
 
-/** Square check box used to mark an episode watched. */
+/** Round check box used to mark an episode watched. */
 export function CheckButton({
   checked,
   onPress,
@@ -311,11 +315,11 @@ export function CheckButton({
         {
           width: size,
           height: size,
-          borderRadius: Radius.sm,
+          borderRadius: Radius.pill,
           alignItems: 'center',
           justifyContent: 'center',
           borderWidth: 1.5,
-          borderColor: checked ? Colors.success : Colors.border,
+          borderColor: checked ? Colors.success : Colors.textMuted,
           backgroundColor: checked ? Colors.success : 'transparent',
         },
         pressed && { transform: [{ scale: 0.9 }] },
@@ -330,9 +334,12 @@ export function CheckButton({
 export function EmptyState({ icon, title, message, action }: { icon: IconName; title: string; message?: string; action?: ReactNode }) {
   return (
     <View style={styles.empty}>
-      <Viewfinder size={88} color={Colors.textMuted}>
-        <Icon name={icon} size={30} color={Colors.textSecondary} />
-      </Viewfinder>
+      <View style={{ alignItems: 'center' }}>
+        <Logo size={104} />
+        <View style={{ marginTop: -12, padding: 8, backgroundColor: Colors.caramel, borderRadius: Radius.pill }}>
+          <Icon name={icon} size={20} />
+        </View>
+      </View>
       <T variant="section" style={{ textAlign: 'center' }}>
         {title}
       </T>
@@ -347,7 +354,7 @@ export function EmptyState({ icon, title, message, action }: { icon: IconName; t
 }
 
 export function ErrorState({ error }: { error: unknown }) {
-  return <EmptyState icon="tv" title="Something went wrong" message={error instanceof Error ? error.message : String(error)} />;
+  return <EmptyState icon="tv" title={tr("Something went wrong")} message={error instanceof Error ? error.message : String(error)} />;
 }
 
 export function Loading() {
@@ -377,18 +384,18 @@ const styles = StyleSheet.create({
     letterSpacing: 0, // native inputs are reused across screens; reset what the code field sets
   },
   posterFallback: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: Spacing.xs },
-  progressTrack: { height: 2, backgroundColor: Colors.border, overflow: 'hidden' },
+  progressTrack: { height: 5, borderRadius: Radius.pill, backgroundColor: Colors.border, overflow: 'hidden' },
   progressFill: { height: '100%' },
   segmented: {
     flexDirection: 'row',
-    gap: Spacing.xl,
     marginHorizontal: Spacing.lg,
     marginBottom: Spacing.md,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: Colors.border,
+    borderRadius: Radius.pill,
+    backgroundColor: Colors.surfaceRaised,
+    padding: 4,
   },
-  segment: { paddingVertical: 10, borderBottomWidth: 2, borderBottomColor: 'transparent', marginBottom: -1 },
-  segmentActive: { borderBottomColor: Colors.accent },
+  segment: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 38, borderRadius: Radius.pill },
+  segmentActive: { backgroundColor: Colors.text },
   button: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -396,7 +403,7 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
     paddingHorizontal: Spacing.lg,
     paddingVertical: 12,
-    borderRadius: Radius.md,
+    borderRadius: Radius.pill,
   },
   empty: { alignItems: 'center', justifyContent: 'center', gap: Spacing.md, padding: Spacing.xxl, minHeight: 300 },
 });

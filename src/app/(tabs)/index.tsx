@@ -1,8 +1,14 @@
+import { tr } from '@/lib/i18n';
+import { Image } from 'expo-image';
 import { Link, router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, SectionList, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { WatchPrompt, askAboutWatch } from '@/components/marks';
+import { Pup } from '@/components/pup';
+import type { WatchNextItem } from '@/lib/db';
+import { useMyProfile } from '@/lib/social';
+import { imageUrl } from '@/lib/tmdb';
 import { openTitleActions } from '@/components/title-actions';
 import {
   Button,
@@ -16,7 +22,7 @@ import {
   T,
   useTabInsets,
 } from '@/components/ui';
-import { Colors, Spacing } from '@/constants/theme';
+import { Colors, Radius, Spacing } from '@/constants/theme';
 import { episodeCode, formatDay, relativeDays } from '@/lib/format';
 import { useMyShows, useRefreshAll, useSetWatched, useUpcoming, useWatchNext } from '@/lib/queries';
 
@@ -38,14 +44,14 @@ export default function ShowsScreen() {
 
   return (
     <View style={{ flex: 1, paddingTop: insets.top }}>
-      <ScreenTitle title="Shows" />
+      <ScreenTitle title="PlotPup" branded />
       <Segmented
         value={tab}
         onChange={setTab}
         options={[
-          { key: 'next', label: 'Watch next' },
-          { key: 'upcoming', label: 'Upcoming' },
-          { key: 'all', label: 'My shows' },
+          { key: 'next', label: tr("Watch next") },
+          { key: 'upcoming', label: tr("Upcoming") },
+          { key: 'all', label: tr("My shows") },
         ]}
       />
       {tab === 'next' && <WatchNext refreshControl={refresh} bottom={insets.bottom} />}
@@ -62,9 +68,9 @@ function NoShows() {
   return (
     <EmptyState
       icon="tv"
-      title="No shows yet"
-      message="Find the shows you watch and add them here to track every episode."
-      action={<Button title="Discover shows" icon="search" onPress={() => router.navigate('/discover')} />}
+      title={tr("No shows yet")}
+      message={tr("Find the shows you watch and add them here to track every episode.")}
+      action={<Button title={tr("Discover shows")} icon="search" onPress={() => router.navigate('/discover')} />}
     />
   );
 }
@@ -75,18 +81,72 @@ function WatchNext({ refreshControl, bottom }: ListProps) {
   const { data, isLoading } = useWatchNext();
   const shows = useMyShows();
   const setWatched = useSetWatched();
+  const progress = useMemo(() => new Map(
+    shows.data?.map((show) => [show.id, show.aired ? show.watched / show.aired : 0])
+  ), [shows.data]);
+  const [cheers, setCheers] = useState(0);
+  const { data: profile } = useMyProfile();
+  const name = profile?.display_name?.trim().split(/\s+/)[0] || profile?.username;
+
+  function mark(item: WatchNextItem) {
+    if (setWatched.isPending) return;
+    setWatched.mutate(
+      { showId: item.id, episodeIds: [item.ep_id], watched: true },
+      {
+        onSuccess: () => {
+          setCheers((n) => n + 1);
+          askAboutWatch('episode', item.ep_id, `${item.name} ${episodeCode(item.season, item.number)}`);
+        },
+      }
+    );
+  }
 
   if (isLoading) return <Loading />;
   if (!data?.length) {
     if (shows.data?.length) {
-      return <EmptyState icon="checkCircle" title="All caught up" message="No aired episodes left to watch. Check Upcoming for what's next." />;
+      return <EmptyState icon="checkCircle" title={tr("All caught up")} message={tr("No aired episodes left to watch. Check Upcoming for what's next.")} />;
     }
     return <NoShows />;
   }
 
+  const [pick, ...queue] = data;
+  const still = imageUrl(pick.still_path || pick.backdrop_path, 'w780');
+  const runtime = pick.ep_runtime ?? pick.episode_run_time;
   return (
     <FlatList
-      data={data}
+      data={queue}
+      ListHeaderComponent={
+        <View>
+          <View style={styles.greeting}>
+            <View style={{ flex: 1, paddingBottom: Spacing.md }}>
+              <T variant="section" numberOfLines={1}>{name ? tr("Hey, {0}!", name) : tr("Hey there!")}</T>
+              <T color={Colors.textSecondary}>{tr("Ready for one more?")}</T>
+            </View>
+            <Pup cheers={cheers} />
+          </View>
+          <View style={styles.feature}>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push(`/show/${pick.id}`)}
+              onLongPress={() => openTitleActions({ kind: 'tv', tmdb_id: pick.id, name: pick.name, poster_path: pick.poster_path })}>
+              {still ? (
+                <View>
+                  <Image source={{ uri: still }} recyclingKey={still} transition={200} style={styles.still} />
+                  <T variant="caption" style={styles.code}>{episodeCode(pick.season, pick.number)}</T>
+                </View>
+              ) : (
+                <T variant="label" color={Colors.text}>{episodeCode(pick.season, pick.number)}</T>
+              )}
+              <T variant="title" numberOfLines={2} style={{ marginTop: Spacing.sm }}>{pick.name}</T>
+              <T numberOfLines={2} style={{ marginBottom: Spacing.md }}>
+                {pick.ep_name || tr("Episode {0}", pick.number)}{runtime ? ` · ${runtime} min` : ''}
+              </T>
+            </Pressable>
+            <Button icon="check" title={tr("Mark as watched")} disabled={setWatched.isPending} onPress={() => mark(pick)} />
+          </View>
+          {queue.length > 0 && <T variant="section" style={{ marginTop: Spacing.xl }}>{tr("On your couch")}</T>}
+        </View>
+      }
       keyExtractor={(item) => String(item.id)}
       refreshControl={refreshControl}
       contentContainerStyle={{ paddingHorizontal: Spacing.lg, paddingBottom: bottom }}
@@ -95,7 +155,7 @@ function WatchNext({ refreshControl, bottom }: ListProps) {
           onPress={() => router.push(`/show/${item.id}`)}
           onLongPress={() => openTitleActions({ kind: 'tv', tmdb_id: item.id, name: item.name, poster_path: item.poster_path })}
           style={({ pressed }) => [styles.card, pressed && { opacity: 0.8 }]}>
-          <Poster path={item.poster_path} width={64} label={item.name} />
+          <Poster path={item.poster_path} width={54} label={item.name} />
           <View style={{ flex: 1, gap: 3 }}>
             <T variant="heading" numberOfLines={1}>
               {item.name}
@@ -104,24 +164,16 @@ function WatchNext({ refreshControl, bottom }: ListProps) {
               {episodeCode(item.season, item.number)}
             </T>
             <T variant="caption" numberOfLines={1}>
-              {item.ep_name || `Episode ${item.number}`}
+              {item.ep_name || tr("Episode {0}", item.number)}
             </T>
             {item.remaining > 1 ? (
               <T variant="caption" color={Colors.textMuted}>
-                {item.remaining - 1} more to watch
+                {item.remaining - 1} {tr("more to watch")}
               </T>
             ) : null}
+            <ProgressBar value={progress.get(item.id) ?? 0} style={{ marginTop: Spacing.xs }} />
           </View>
-          <CheckButton
-            checked={false}
-            size={36}
-            onPress={() =>
-              setWatched.mutate(
-                { showId: item.id, episodeIds: [item.ep_id], watched: true },
-                { onSuccess: () => askAboutWatch('episode', item.ep_id, `${item.name} ${episodeCode(item.season, item.number)}`) }
-              )
-            }
-          />
+          <CheckButton checked={false} size={36} onPress={() => mark(item)} />
         </Pressable>
       )}
     />
@@ -144,7 +196,7 @@ function Upcoming({ refreshControl, bottom }: ListProps) {
 
   if (isLoading) return <Loading />;
   if (!sections.length) {
-    return <EmptyState icon="calendar" title="Nothing scheduled" message="Air dates for new episodes of your shows will show up here." />;
+    return <EmptyState icon="calendar" title={tr("Nothing scheduled")} message={tr("Air dates for new episodes of your shows will show up here.")} />;
   }
 
   return (
@@ -221,7 +273,16 @@ function AllShows({ refreshControl, bottom }: ListProps) {
 }
 
 const styles = StyleSheet.create({
-  // Frame lists are rows on the page, divided by hairlines, not filled cards.
+  greeting: { flexDirection: 'row', alignItems: 'flex-end', gap: Spacing.sm, marginBottom: -8, marginRight: Spacing.sm, zIndex: 1 },
+  feature: {
+    backgroundColor: Colors.caramel, borderColor: Colors.text, borderWidth: 2, borderBottomWidth: 5,
+    borderRadius: Radius.lg, padding: Spacing.md,
+  },
+  still: { width: '100%', aspectRatio: 2, maxHeight: 300, borderRadius: Radius.md, backgroundColor: Colors.surfaceRaised },
+  code: {
+    position: 'absolute', left: 10, bottom: 10, color: Colors.background, backgroundColor: Colors.text,
+    borderRadius: Radius.sm, paddingHorizontal: 9, paddingVertical: 4, fontWeight: '700', overflow: 'hidden',
+  },
   card: {
     flexDirection: 'row',
     alignItems: 'center',

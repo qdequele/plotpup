@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 import { Stack } from 'expo-router';
 import { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
@@ -31,21 +32,21 @@ function ProfileFields({ profile }: { profile: Profile }) {
   const save = () =>
     update.mutate(
       { username, display_name: displayName.trim() || null, bio: bio.trim() || null },
-      { onSuccess: isNew ? undefined : closeModal, onError: (e) => Alert.alert('Could not save', e.message) }
+      { onSuccess: isNew ? undefined : closeModal, onError: (e) => Alert.alert(tr("Could not save"), e.message) }
     );
 
   return (
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">
       <Stack.Screen
         options={{
-          title: isNew ? 'Choose a username' : 'Edit profile',
+          title: isNew ? tr("Choose a username") : tr("Edit profile"),
           headerRight: () =>
-            isNew ? <HeaderClose title="Sign out" onPress={() => signOut.mutate()} /> : <HeaderClose />,
+            isNew ? <HeaderClose title={tr("Sign out")} onPress={() => signOut.mutate()} /> : <HeaderClose />,
         }}
       />
       <View style={styles.group}>
-        <T variant="label">Username</T>
-        <T variant="caption">3 to 20 lowercase letters, digits or underscores. Friends find you with it.</T>
+        <T variant="label">{tr("Username")}</T>
+        <T variant="caption">{tr("3 to 20 lowercase letters, digits or underscores. Friends find you with it.")}</T>
         <Field
           value={username}
           onChangeText={(t) => setUsername(t.toLowerCase().replace(/[^a-z0-9_]/g, ''))}
@@ -56,22 +57,22 @@ function ProfileFields({ profile }: { profile: Profile }) {
         />
       </View>
       <View style={styles.group}>
-        <T variant="label">Name</T>
-        <Field value={displayName} onChangeText={setDisplayName} placeholder="Optional" maxLength={50} autoCorrect />
+        <T variant="label">{tr("Name")}</T>
+        <Field value={displayName} onChangeText={setDisplayName} placeholder={tr("Optional")} maxLength={50} autoCorrect />
       </View>
       <View style={styles.group}>
-        <T variant="label">Bio</T>
+        <T variant="label">{tr("Bio")}</T>
         <Field
           value={bio}
           onChangeText={setBio}
-          placeholder="What do you like to watch?"
+          placeholder={tr("What do you like to watch?")}
           maxLength={280}
           multiline
           autoCorrect
           style={{ minHeight: 90, textAlignVertical: 'top' }}
         />
       </View>
-      <Button title="Save" loading={update.isPending} disabled={!valid} onPress={save} />
+      <Button title={tr("Save")} loading={update.isPending} disabled={!valid} onPress={save} />
     </ScrollView>
   );
 }

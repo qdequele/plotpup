@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 /**
  * The sheet a long-press on any poster opens: say where a title stands without opening its page.
  * Movies: to watch or seen, with a rating once seen. Shows: to watch, seen up to a season, or seen all.
@@ -43,7 +44,7 @@ export function openTitleActions(t: ActionTarget) {
 }
 
 const close = () => setTarget(null);
-const onError = (e: Error) => Alert.alert('Something went wrong', e.message);
+const onError = (e: Error) => Alert.alert(tr("Something went wrong"), e.message);
 
 /** Mount once, at the root of the app. */
 export function TitleActionsSheet() {
@@ -58,7 +59,7 @@ export function TitleActionsSheet() {
 
   return (
     <Modal visible={!!current} transparent animationType="fade" onRequestClose={close} statusBarTranslucent>
-      <Pressable style={styles.backdrop} onPress={close} accessibilityLabel="Close" />
+      <Pressable style={styles.backdrop} onPress={close} accessibilityLabel={tr("Close")} />
       {current ? (
         <Animated.View
           key={`${current.kind}:${current.tmdb_id}`}
@@ -78,7 +79,7 @@ function Header({ t, subtitle }: { t: ActionTarget; subtitle: string }) {
     router.push(t.kind === 'tv' ? `/show/${t.tmdb_id}` : `/movie/${t.tmdb_id}`);
   };
   return (
-    <Pressable onPress={open} style={({ pressed }) => [styles.header, pressed && { opacity: 0.7 }]} accessibilityHint="Opens the title's page">
+    <Pressable onPress={open} style={({ pressed }) => [styles.header, pressed && { opacity: 0.7 }]} accessibilityHint={tr("Opens the title's page")}>
       <Poster path={t.poster_path} width={48} label={t.name} />
       <View style={{ flex: 1, gap: 2 }}>
         <T variant="heading" numberOfLines={2}>
@@ -151,13 +152,13 @@ function MovieActions({ t }: { t: ActionTarget }) {
 
   return (
     <View style={styles.body}>
-      <Header t={t} subtitle={['Movie', year(release)].filter(Boolean).join(' · ')} />
+      <Header t={t} subtitle={[tr("Movie"), year(release)].filter(Boolean).join(' · ')} />
       <View style={styles.choices}>
-        <Choice icon="bookmark" label="To watch" on={toWatch} disabled={busy} onPress={() => !toWatch && set.mutate({ id: t.tmdb_id, watched: false }, { onError })} />
+        <Choice icon="bookmark" label={tr("To watch")} on={toWatch} disabled={busy} onPress={() => !toWatch && set.mutate({ id: t.tmdb_id, watched: false }, { onError })} />
         <Choice
           icon="eye"
-          label="Seen"
-          detail={released || seen ? undefined : `Out ${formatDate(release)}`}
+          label={tr("Seen")}
+          detail={released || seen ? undefined : tr("Out {0}", formatDate(release))}
           on={seen}
           disabled={busy || (!released && !seen)}
           onPress={() => !seen && set.mutate({ id: t.tmdb_id, watched: true }, { onError })}
@@ -165,7 +166,7 @@ function MovieActions({ t }: { t: ActionTarget }) {
       </View>
       {seen ? <RatingRow kind="movie" id={t.tmdb_id} rating={saved?.rating ?? null} /> : null}
       {set.isPending ? <ActivityIndicator color={Colors.accent} /> : null}
-      {saved ? <RemoveLink label="Remove from my movies" onPress={() => remove.mutate(t.tmdb_id, { onSuccess: close, onError })} /> : null}
+      {saved ? <RemoveLink label={tr("Remove from my movies")} onPress={() => remove.mutate(t.tmdb_id, { onSuccess: close, onError })} /> : null}
     </View>
   );
 }
@@ -198,25 +199,25 @@ function ShowActions({ t }: { t: ActionTarget }) {
     const lost = unmarkCount(eps, through);
     const run = () => set.mutate({ id: t.tmdb_id, through }, { onError });
     if (lost === 0) return run();
-    Alert.alert(label, `This unmarks ${lost} episode${lost > 1 ? 's' : ''} you marked as watched${through > 0 ? ` after season ${through}` : ''}.`, [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Continue', style: 'destructive', onPress: run },
+    Alert.alert(label, tr("This unmarks {0} episode{1} you marked as watched{2}.", lost, lost > 1 ? 's' : '', through > 0 ? tr(" after season {0}", through) : ''), [
+      { text: tr("Cancel"), style: 'cancel' },
+      { text: tr("Continue"), style: 'destructive', onPress: run },
     ]);
   };
 
   const remove = () =>
-    Alert.alert(`Remove ${t.name}?`, 'Your watch history for this show will be deleted.', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Remove', style: 'destructive', onPress: () => unfollow.mutate(t.tmdb_id, { onSuccess: close, onError }) },
+    Alert.alert(tr("Remove {0}?", t.name), tr("Your watch history for this show will be deleted."), [
+      { text: tr("Cancel"), style: 'cancel' },
+      { text: tr("Remove"), style: 'destructive', onPress: () => unfollow.mutate(t.tmdb_id, { onSuccess: close, onError }) },
     ]);
 
   // "Seen until" stops before the last season: through the last one is "Seen all".
   const untilSeasons = seasons.slice(0, -1);
   const firstYear = local.data?.first_air_date ?? tv.data?.first_air_date;
   const subtitle = [
-    'Series',
+    tr("Series"),
     year(firstYear),
-    seasons.length ? `${seasons.length} season${seasons.length > 1 ? 's' : ''}` : '',
+    seasons.length ? tr("{0} season{1}", seasons.length, seasons.length > 1 ? 's' : '') : '',
   ]
     .filter(Boolean)
     .join(' · ');
@@ -226,17 +227,17 @@ function ShowActions({ t }: { t: ActionTarget }) {
       <Header t={t} subtitle={subtitle} />
       {progress?.kind === 'partial' ? (
         <T variant="caption">
-          In progress · {progress.watched} of {progress.aired} aired episodes watched
+          {tr("In progress ·")} {progress.watched} {tr("of")} {progress.aired} {tr("aired episodes watched")}
         </T>
       ) : null}
       <View style={styles.choices}>
-        <Choice icon="bookmark" label="To watch" on={progress?.kind === 'none'} disabled={busy} onPress={() => progress?.kind !== 'none' && apply(0, 'To watch')} />
+        <Choice icon="bookmark" label={tr("To watch")} on={progress?.kind === 'none'} disabled={busy} onPress={() => progress?.kind !== 'none' && apply(0, tr("To watch"))} />
         {untilSeasons.length > 0 ? (
           <View style={[styles.choice, progress?.kind === 'through' && styles.choiceOn, { flexDirection: 'column', alignItems: 'stretch' }]}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.md }}>
               <Icon name="eye" size={18} color={progress?.kind === 'through' ? Colors.accent : Colors.text} />
               <T style={{ fontWeight: '600', flex: 1 }} color={progress?.kind === 'through' ? Colors.accent : Colors.text}>
-                Seen until season…
+                {tr("Seen until season…")}
               </T>
             </View>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: Spacing.sm }}>
@@ -246,9 +247,9 @@ function ShowActions({ t }: { t: ActionTarget }) {
                   <Pressable
                     key={s}
                     disabled={busy}
-                    onPress={() => !on && apply(s, `Seen until season ${s}`)}
+                    onPress={() => !on && apply(s, tr("Seen until season {0}", s))}
                     accessibilityRole="radio"
-                    accessibilityLabel={`Seen until season ${s}`}
+                    accessibilityLabel={tr("Seen until season {0}", s)}
                     accessibilityState={{ checked: on }}
                     style={({ pressed }) => [styles.seasonChip, on && styles.seasonChipOn, (pressed || busy) && { opacity: 0.6 }]}>
                     <T style={{ fontWeight: '700' }} color={on ? Colors.onAccent : Colors.text}>
@@ -262,16 +263,16 @@ function ShowActions({ t }: { t: ActionTarget }) {
         ) : null}
         <Choice
           icon="checkCircle"
-          label="Seen all"
-          detail={seasons.length === 0 && !tv.isPending ? 'Nothing has aired yet' : undefined}
+          label={tr("Seen all")}
+          detail={seasons.length === 0 && !tv.isPending ? tr("Nothing has aired yet") : undefined}
           on={progress?.kind === 'all'}
           disabled={busy || seasons.length === 0}
-          onPress={() => progress?.kind !== 'all' && apply(Infinity, 'Seen all')}
+          onPress={() => progress?.kind !== 'all' && apply(Infinity, tr("Seen all"))}
         />
       </View>
       {followed && progress && progress.kind !== 'none' ? <RatingRow kind="show" id={t.tmdb_id} rating={local.data?.rating ?? null} /> : null}
       {set.isPending ? <ActivityIndicator color={Colors.accent} /> : null}
-      {followed ? <RemoveLink label="Remove from my shows" onPress={remove} /> : null}
+      {followed ? <RemoveLink label={tr("Remove from my shows")} onPress={remove} /> : null}
     </View>
   );
 }

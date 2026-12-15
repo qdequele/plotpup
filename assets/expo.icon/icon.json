@@ -1,13 +1,13 @@
 {
   "fill": {
-    "automatic-gradient": "extended-srgb:0.06275,0.06275,0.06275,1.00000"
+    "automatic-gradient": "extended-srgb:1.00000,0.73725,0.34510,1.00000"
   },
   "groups": [
     {
       "layers": [
         {
-          "image-name": "frame-mark.svg",
-          "name": "frame-mark",
+          "image-name": "plotpup.svg",
+          "name": "plotpup",
           "position": {
             "scale": 1,
             "translation-in-points": [
@@ -22,7 +22,7 @@
         "opacity": 0.5
       },
       "translucency": {
-        "enabled": true,
+        "enabled": false,
         "value": 0.5
       }
     }

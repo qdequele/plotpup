@@ -1,3 +1,4 @@
+import { locale, tr } from '@/lib/i18n';
 /**
  * Collectible cards ("badges"): which ones exist, what earns them and how far you are from the next one.
  *
@@ -41,25 +42,25 @@ export type Card = CardFace & {
 };
 
 export const RARITIES: Record<Rarity, { label: string; color: string; glow: string }> = {
-  common: { label: 'Common', color: '#B9B4AA', glow: 'rgba(185,180,170,0.28)' },
-  rare: { label: 'Rare', color: '#6FB6FF', glow: 'rgba(111,182,255,0.32)' },
-  epic: { label: 'Epic', color: '#B98CFF', glow: 'rgba(185,140,255,0.34)' },
-  legendary: { label: 'Legendary', color: '#C6F432', glow: 'rgba(198,244,50,0.36)' },
+  common: { get label() { return tr("Common"); }, color: '#B9B4AA', glow: 'rgba(185,180,170,0.28)' },
+  rare: { get label() { return tr("Rare"); }, color: '#6FB6FF', glow: 'rgba(111,182,255,0.32)' },
+  epic: { get label() { return tr("Epic"); }, color: '#B98CFF', glow: 'rgba(185,140,255,0.34)' },
+  legendary: { get label() { return tr("Legendary"); }, color: '#FFBC58', glow: 'rgba(255,188,88,0.36)' },
 };
 
 export const FAMILIES: { key: Family; title: string }[] = [
-  { key: 'time-tv', title: 'Time on shows' },
-  { key: 'time-movie', title: 'Time on movies' },
-  { key: 'streak', title: 'Streaks' },
-  { key: 'episodes', title: 'Episodes' },
-  { key: 'movies', title: 'Movies' },
-  { key: 'finished', title: 'Shows finished' },
-  { key: 'rated', title: 'Critic' },
-  { key: 'list', title: 'Lists completed' },
+  { key: 'time-tv', get title() { return tr("Time on shows"); } },
+  { key: 'time-movie', get title() { return tr("Time on movies"); } },
+  { key: 'streak', get title() { return tr("Streaks"); } },
+  { key: 'episodes', get title() { return tr("Episodes"); } },
+  { key: 'movies', get title() { return tr("Movies"); } },
+  { key: 'finished', get title() { return tr("Shows finished"); } },
+  { key: 'rated', get title() { return tr("Critic"); } },
+  { key: 'list', get title() { return tr("Lists completed"); } },
 ];
 
 const DAY = 24 * 60; // minutes
-type Span = { days: number; big: string; unit: string; words: string; rarity: Rarity };
+type Span = { days: number; big: string; unit: 'week' | 'weeks' | 'month' | 'months' | 'year'; words: string; rarity: Rarity };
 
 /** The durations time and streak cards are cut at. A month is 30 days, as on the profile's counters. */
 const SPANS: Span[] = [
@@ -339,23 +340,24 @@ export function computeCards(input: BadgeInput, fallback: (id: string) => number
 
 /** "4 of 7 days", "52 of 168 hours", "3 of 10 movies": progress towards a locked card, in its own unit. */
 export function progressLabel(c: Pick<Card, 'family' | 'value' | 'target'>) {
+  const n = (value: number) => value.toLocaleString(locale());
   const v = Math.min(c.value, c.target);
   switch (c.family) {
     case 'time-tv':
     case 'time-movie':
-      return `${n(Math.floor(v / 60))} of ${n(c.target / 60)} hours`;
+      return tr("{0} of {1} hours", n(Math.floor(v / 60)), n(c.target / 60));
     case 'streak':
-      return `Best run: ${n(v)} of ${n(c.target)} days`;
+      return tr("Best run: {0} of {1} days", n(v), n(c.target));
     case 'episodes':
-      return `${n(v)} of ${n(c.target)} episodes`;
+      return tr("{0} of {1} episodes", n(v), n(c.target));
     case 'movies':
-      return `${n(v)} of ${n(c.target)} movies`;
+      return tr("{0} of {1} movies", n(v), n(c.target));
     case 'finished':
-      return `${n(v)} of ${n(c.target)} shows`;
+      return tr("{0} of {1} shows", n(v), n(c.target));
     case 'rated':
-      return `${n(v)} of ${n(c.target)} rated`;
+      return tr("{0} of {1} rated", n(v), n(c.target));
     case 'list':
-      return `${n(v)} of ${n(c.target)} seen`;
+      return tr("{0} of {1} seen", n(v), n(c.target));
   }
 }
 
@@ -364,8 +366,8 @@ export const cardNumber = (num: number) => `No. ${String(num).padStart(3, '0')}`
 
 /** What to post with a shared card. */
 export function shareText(c: Pick<CardFace, 'title' | 'rarity'>, username?: string | null) {
-  const line = `I just unlocked “${c.title}”, a ${RARITIES[c.rarity].label.toLowerCase()} card on Showframe 🎬`;
-  return username ? `${line}\nMy collection: @${username} on Showframe` : line;
+  const line = tr("I just unlocked “{0}”, a {1} card on PlotPup 🎬", c.title, RARITIES[c.rarity].label.toLowerCase());
+  return username ? tr("{0}\nMy collection: @{1} on PlotPup", line, username) : line;
 }
 
 /** Earned cards, rarest first, then most recent. The order of the profile's showcase. */
@@ -374,4 +376,50 @@ export function showcase<C extends Pick<Card, 'rarity' | 'earnedAt'>>(cards: C[]
   return cards
     .filter((c) => c.earnedAt !== null)
     .sort((a, b) => rank[a.rarity] - rank[b.rarity] || (b.earnedAt ?? 0) - (a.earnedAt ?? 0));
+}
+
+// Keep the saved face stable across devices. Only translate a copy for display and sharing.
+export function localizedFace(face: CardFace): CardFace {
+  if (locale() === 'en') return face;
+  const value = Number(face.big.replaceAll(',', ''));
+  if (!Number.isFinite(value)) return face;
+  const big = value.toLocaleString(locale());
+  const first = value === 1;
+  const display = (unit: string, title: string, description: string) => ({ ...face, big, unit, title, description });
+  switch (face.family) {
+    case 'time-tv':
+    case 'time-movie':
+    case 'streak': {
+      const span = SPANS.find(s => face.id === `${face.family}-${s.days}d`);
+      if (!span) return face;
+      const unit = tr(span.unit);
+      const duration = `${big} ${unit}`;
+      const hours = (span.days * 24).toLocaleString(locale());
+      if (face.family === 'streak') return display(unit, tr('{0} streak', duration), tr('Watched something every day for {0} in a row.', duration));
+      return face.family === 'time-tv'
+        ? display(unit, tr('{0} of TV', duration), tr('{0} hours of episodes watched, end to end.', hours))
+        : display(unit, tr('{0} of movies', duration), tr('{0} hours of movies watched, end to end.', hours));
+    }
+    case 'episodes':
+      return first ? display(tr('episode'), tr('First episode'), tr('The first episode marked as watched.'))
+        : display(tr('episodes'), tr('{0} episodes', big), tr('{0} episodes watched.', big));
+    case 'movies':
+      return first ? display(tr('movie'), tr('First movie'), tr('The first movie marked as watched.'))
+        : display(tr('movies'), tr('{0} movies', big), tr('{0} movies watched.', big));
+    case 'finished':
+      return first ? display(tr('show'), tr('First show finished'), tr('Every aired episode of a show watched.'))
+        : display(tr('shows'), tr('{0} shows finished', big), tr('Every aired episode of {0} shows watched.', big));
+    case 'rated':
+      return first ? display(tr('rated'), tr('First rating'), tr('The first show or movie given stars.'))
+        : display(tr('rated'), tr('{0} titles rated', big), tr('{0} shows and movies given stars.', big));
+    case 'list': {
+      const match = /^(Fan of|Completed) (.+)$/.exec(face.title);
+      if (!match) return face;
+      const unit = tr(first ? 'title' : 'titles');
+      return match[1] === 'Fan of'
+        ? display(unit, tr('Fan of {0}', match[2]), tr('Seen every title of {0}.', match[2]))
+        : display(unit, tr('Completed {0}', match[2]), tr('Seen every title of the list “{0}”.', match[2]));
+    }
+    default: return face;
+  }
 }

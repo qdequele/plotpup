@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
@@ -13,9 +14,9 @@ import type { Collection, CollectionItem } from '@/lib/meili';
 import { titleKey, useAddToWatchlist, useCollection, useLibraryStatus, type TitleStatus } from '@/lib/queries';
 
 const BADGE: Record<TitleStatus, { icon: IconName; label: string; color: string }> = {
-  seen: { icon: 'checkCircle', label: 'Seen', color: Colors.accent },
-  watching: { icon: 'eye', label: 'Watching', color: Colors.text },
-  watchlist: { icon: 'bookmarkFill', label: 'To watch', color: Colors.textSecondary },
+  seen: { icon: 'checkCircle', get label() { return tr("Seen"); }, color: Colors.accent },
+  watching: { icon: 'eye', get label() { return tr("Watching"); }, color: Colors.text },
+  watchlist: { icon: 'bookmarkFill', get label() { return tr("To watch"); }, color: Colors.textSecondary },
 };
 
 /**
@@ -40,12 +41,12 @@ export default function ListScreen() {
 
   const addRest = () =>
     Alert.alert(
-      `Add ${rest.length} title${rest.length > 1 ? 's' : ''} to your watchlist?`,
-      'Movies go to your watchlist and series are followed, with nothing marked as seen. Titles you already have stay as they are.',
+      tr("Add {0} title{1} to your watchlist?", rest.length, rest.length > 1 ? 's' : ''),
+      tr("Movies go to your watchlist and series are followed, with nothing marked as seen. Titles you already have stay as they are."),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: tr("Cancel"), style: 'cancel' },
         {
-          text: 'Add',
+          text: tr("Add"),
           onPress: () => {
             setAdded(0);
             setAdding(rest.length);
@@ -53,8 +54,8 @@ export default function ListScreen() {
               rest.map(({ kind, tmdb_id }) => ({ kind, tmdb_id })),
               {
                 onSuccess: (failed) =>
-                  failed.length ? Alert.alert('Some titles were not added', `${failed.length} could not be loaded. Try again later.`) : undefined,
-                onError: (e) => Alert.alert('Could not add them', String(e)),
+                  failed.length ? Alert.alert(tr("Some titles were not added"), tr("{0} could not be loaded. Try again later.", failed.length)) : undefined,
+                onError: (e) => Alert.alert(tr("Could not add them"), String(e)),
               }
             );
           },
@@ -81,12 +82,12 @@ export default function ListScreen() {
           onHideSeen={setHideSeen}
           rest={rest.length}
           onAddRest={addRest}
-          adding={add.isPending ? `Adding ${added} of ${adding}…` : null}
+          adding={add.isPending ? tr("Adding {0} of {1}…", added, adding) : null}
         />
       }
       ListEmptyComponent={
         <T variant="caption" style={{ textAlign: 'center', marginTop: Spacing.xl }}>
-          You’ve seen everything in this list.
+          {tr("You’ve seen everything in this list.")}
         </T>
       }
       renderItem={({ item: { item, rank } }) => (
@@ -135,7 +136,7 @@ function Header({
           style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 6 }, pressed && { opacity: 0.6 }]}>
           <Icon name="globe" size={12} color={Colors.textMuted} />
           <T variant="caption" color={Colors.textMuted}>
-            From {source.name}
+            {tr("From")} {source.name}
           </T>
         </Pressable>
       ) : null}
@@ -145,11 +146,11 @@ function Header({
           style={({ pressed }) => [styles.badge, pressed && { opacity: 0.7 }]}
           onPress={() => router.push({ pathname: '/card/[id]', params: { id: `list:${c.id}` } })}
           accessibilityRole="button"
-          accessibilityLabel={`Card earned: ${badgeLabel(c)}. Open the card`}>
+          accessibilityLabel={tr("Card earned: {0}. Open the card", badgeLabel(c))}>
           <Icon name="badge" size={28} color={Colors.accent} />
           <View style={{ flex: 1 }}>
             <T style={{ fontWeight: '700' }}>{badgeLabel(c)}</T>
-            <T variant="caption">You’ve seen everything in this list. Tap to see your card.</T>
+            <T variant="caption">{tr("You’ve seen everything in this list. Tap to see your card.")}</T>
           </View>
           <Icon name="chevronRight" size={14} color={Colors.textMuted} />
         </Pressable>
@@ -159,21 +160,21 @@ function Header({
         <View style={styles.progress}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
             <T style={{ fontWeight: '700' }}>
-              {progress.seen === progress.total ? 'All seen' : `${progress.seen} of ${progress.total} seen`}
+              {progress.seen === progress.total ? tr("All seen") : tr("{0} of {1} seen", progress.seen, progress.total)}
             </T>
-            {progress.started > progress.seen ? <T variant="caption">{progress.started - progress.seen} in progress</T> : null}
+            {progress.started > progress.seen ? <T variant="caption">{progress.started - progress.seen} {tr("in progress")}</T> : null}
           </View>
           <ProgressBar value={progress.total ? progress.seen / progress.total : 0} />
           <View style={styles.toggle}>
             <T variant="caption" style={{ flex: 1 }}>
-              Hide what I’ve seen
+              {tr("Hide what I’ve seen")}
             </T>
             <Switch
               value={hideSeen}
               onValueChange={onHideSeen}
               trackColor={{ true: Colors.accent, false: Colors.border }}
               thumbColor={Colors.text}
-              accessibilityLabel="Hide what I’ve seen"
+              accessibilityLabel={tr("Hide what I’ve seen")}
             />
           </View>
         </View>
@@ -183,7 +184,7 @@ function Header({
         <Button
           kind="secondary"
           icon="bookmark"
-          title={adding ?? `Add the ${rest} other${rest > 1 ? 's' : ''} to my watchlist`}
+          title={adding ?? tr("Add the {0} other{1} to my watchlist", rest, rest > 1 ? 's' : '')}
           loading={!!adding}
           onPress={onAddRest}
         />
@@ -199,8 +200,8 @@ function Row({ item, rank, status }: { item: CollectionItem; rank: number | null
     <Pressable
       onPress={() => router.push(isTv ? `/show/${item.tmdb_id}` : `/movie/${item.tmdb_id}`)}
       onLongPress={() => openTitleActions({ kind: item.kind, tmdb_id: item.tmdb_id, name: item.name, poster_path: item.poster_path })}
-      accessibilityLabel={[rank ? `Number ${rank}` : '', item.name, badge?.label ?? ''].filter(Boolean).join(', ')}
-      accessibilityHint="Long-press to mark it"
+      accessibilityLabel={[rank ? tr("Number {0}", rank) : '', item.name, badge?.label ?? ''].filter(Boolean).join(', ')}
+      accessibilityHint={tr("Long-press to mark it")}
       style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]}>
       {rank ? (
         <T variant="title" color={Colors.textMuted} style={styles.rank}>
@@ -215,7 +216,7 @@ function Row({ item, rank, status }: { item: CollectionItem; rank: number | null
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <Icon name={isTv ? 'tv' : 'film'} size={12} color={Colors.textSecondary} />
           <T variant="caption">
-            {isTv ? 'Series' : 'Movie'}
+            {isTv ? tr("Series") : tr("Movie")}
             {item.year ? ` · ${item.year}` : ''}
           </T>
         </View>

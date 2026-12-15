@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 /**
  * Everything the app knows about shows and movies comes from Meilisearch, filled by
  * scripts/meili-import.mjs: the `titles` index (details, seasons and episodes) and the `lists`
@@ -41,7 +42,7 @@ export async function call<T>(path: string, body: object, signal?: AbortSignal):
   });
   if (!res.ok) {
     const detail = await res.json().catch(() => null);
-    throw Object.assign(new Error(`Search failed (${res.status})`), { code: detail?.code as string | undefined });
+    throw Object.assign(new Error(tr("Search failed ({0})", res.status)), { code: detail?.code as string | undefined });
   }
   return res.json() as Promise<T>;
 }
@@ -144,7 +145,7 @@ async function getTitle(kind: 'tv' | 'movie', tmdbId: number, signal?: AbortSign
   );
   const d = r.hits[0];
   // `status` is only there once the import has stored the title's details.
-  if (!d || d.status === undefined) throw new Error(`This ${kind === 'tv' ? 'show' : 'movie'} is not in the Showframe catalogue yet.`);
+  if (!d || d.status === undefined) throw new Error(tr("This {0} is not in the PlotPup catalogue yet.", kind === 'tv' ? 'show' : 'movie'));
   return d;
 }
 
@@ -243,7 +244,7 @@ export async function getCollection(id: string, signal?: AbortSignal): Promise<C
     { q: '', filter: `id = ${JSON.stringify(id)}`, limit: 1 },
     signal
   );
-  if (!r.hits[0]) throw new Error('This list is no longer in the catalogue.');
+  if (!r.hits[0]) throw new Error(tr("This list is no longer in the catalogue."));
   return r.hits[0];
 }
 

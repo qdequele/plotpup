@@ -1,10 +1,11 @@
+import { tr, locale } from '@/lib/i18n';
 /**
  * "Where to watch": the streaming, rental and purchase services for a title in one country, asked
  * of TMDB (data by JustWatch) through the watch-providers Supabase function when a title page opens,
  * so the app needs no TMDB key and the answer is never older than a few hours.
  *
  * The country is the phone's region (Settings → General → Language & Region) unless one was picked
- * in Showframe's Settings.
+ * in PlotPup's Settings.
  */
 import { useQuery } from '@tanstack/react-query';
 import { getLocales } from 'expo-localization';
@@ -69,7 +70,7 @@ export function useWatchCountry() {
 async function call<R>(body: object): Promise<R> {
   const { data, error } = await supabase.functions.invoke<R>('watch-providers', { body });
   if (error) throw error;
-  if (!data) throw new Error('No answer from the watch-providers function.');
+  if (!data) throw new Error(tr("No answer from the watch-providers function."));
   return data;
 }
 
@@ -97,5 +98,9 @@ export function useWatchCountries() {
 
 /** A country's name from the list, or its code until the list has loaded. */
 export function countryName(code: string, countries: WatchCountry[] | undefined) {
+  if (typeof Intl.DisplayNames === 'function' && /^[A-Z]{2}$/.test(code)) {
+    const name = new Intl.DisplayNames([locale()], { type: 'region' }).of(code);
+    if (name && name !== code) return name;
+  }
   return countries?.find((c) => c.code === code)?.name ?? code;
 }

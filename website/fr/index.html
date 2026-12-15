@@ -1,0 +1,81 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PlotPup — Suivi de films et séries sur iPhone</title>
+  <meta name="description" content="PlotPup retient où tu en es dans chaque série et t’aide à choisir un film pour ce soir.">
+  <meta name="theme-color" content="#fff8e9">
+  <meta property="og:title" content="PlotPup — Suivi de films et séries sur iPhone">
+  <meta property="og:description" content="PlotPup retient où tu en es dans chaque série et t’aide à choisir un film pour ce soir.">
+  <meta property="og:image" content="/apple-touch-icon.png">
+  <link rel="icon" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/styles.css">
+  <script defer="" src="/catalog.js"></script>
+  <script defer="" src="/demo.js"></script>
+  <link rel="alternate" hreflang="fr" href="/fr/">
+  <link rel="alternate" hreflang="es" href="/es/">
+  <link rel="alternate" hreflang="de" href="/de/">
+  <link rel="alternate" hreflang="it" href="/it/">
+  <link rel="alternate" hreflang="en" href="/">
+  <script src="/language.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="/fr/"><span class="mark"></span>PlotPup</a>
+      <nav class="nav"><a href="#features">Fonctionnalités</a><a href="#faq">FAQ</a><a href="/fr/support">Aide</a></nav>
+      <a class="release" href="#release"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 1c.2 2.4-1.9 5-4.6 5.2C12 3.9 14.3 1.3 17 1ZM21.6 17c-.7 2-2.8 6-5.2 6-1.4 0-2.1-.9-4-.9-1.6 0-2.6.9-4 .9C5.7 23 2 16.9 2 12.2 2 6.7 6.6 5 9.2 6c1.4.5 2.1 1 3.2 1 1.1 0 2.5-1.2 4.7-1.2 2.3 0 3.7 1.1 4.4 2.1-4.1 2.4-3.8 7.3.1 9.1Z"></path></svg>Bientôt disponible</a>
+    <details class="languages"><summary aria-label="Langue · Français"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><ellipse cx="12" cy="12" rx="4" ry="10"></ellipse><path d="M2 12h20"></path></svg>FR</summary><div><a lang="fr" hreflang="fr" href="/fr/" aria-current="true">Français</a><a lang="es" hreflang="es" href="/es/">Español</a><a lang="de" hreflang="de" href="/de/">Deutsch</a><a lang="it" hreflang="it" href="/it/">Italiano</a><a lang="en" hreflang="en" href="/?lang=en">English</a></div></details></div>
+  </header>
+  <main>
+    <section class="wrap hero">
+      <div class="pitch">
+        <h1>Tu en étais<br><em>où déjà ?<svg viewBox="0 0 260 27" aria-hidden="true"><path d="M4 20Q110 -6 250 13Q263 17 249 20Q148 11 8 26Q-1 27 4 20"></path></svg></em></h1>
+        <p>PlotPup retient où tu en es dans chaque série et t’aide à choisir un film pour ce soir.</p>
+        <a class="cta" id="try" href="#demo">Essayer la démo <span>→</span></a>
+        <img class="sofa" src="/sofa.svg" width="480" height="202" alt="Pup avec du pop-corn et une télécommande">
+      </div>
+      <div class="stage" id="demo">
+        <svg class="doodles" viewBox="0 0 540 630" aria-hidden="true">
+          <path fill="#ffca70" d="M25 350C-9 223 42 98 184 69C328 39 442 76 510 223C570 351 521 501 382 552C201 618 64 503 25 350"></path>
+          <g fill="#fff3cd" stroke="#382022" stroke-width="3.6" stroke-linejoin="round"><path d="M60 177q-3 27-23 32 19 3 23 30 4-25 23-30-20-6-23-32Z"></path><path d="M465 399q-3 20-20 24 17 3 21 24 3-20 20-25-18-5-21-23Z"></path></g>
+          <path d="M426 71l18-29m-1 50 36-14m-30 37 26 6M88 516l-18 25m5-46-33 10" fill="none" stroke="#392122" stroke-width="7" stroke-linecap="round"></path>
+        </svg>
+        <div class="phone" role="region" aria-label="Démo interactive de PlotPup">
+          <div class="status">9:41 <span></span><svg viewBox="0 0 69 14" width="56" aria-hidden="true"><path d="M0 13V9H3V13M5 13V7H8V13M10 13V4H13V13M15 13V1H18V13M22 4Q31-3 40 4L31 13Z"></path><rect x="45" y="2" width="21" height="11" rx="3"></rect></svg></div>
+          <div class="screen" id="screen"><noscript>Active JavaScript pour essayer PlotPup.</noscript></div>
+          <nav class="tabs" aria-label="Écrans de la démo"></nav>
+          <div class="notice" role="status"></div>
+        </div>
+      </div>
+    </section>
+    <section id="features">
+      <div class="wrap">
+        <h2>Encore un épisode ?</h2>
+        <div class="features">
+          <article><span data-icon="Shows"></span><h3>Reprends là où tu en étais</h3><p>Coche un épisode et le suivant prend sa place. Tu reviens après une longue pause ? Tu peux aussi cocher toute une saison.</p><button data-feature="Shows">Essayer le suivi →</button></article>
+          <article><span data-icon="Movies"></span><h3>Ce soir, Pup choisit</h3><p>Ajoute les films qui te tentent à ta liste. Si personne n’arrive à se mettre d’accord, Pup en tire un au sort.</p><button data-feature="Movies">Choisir un film →</button></article>
+          <article><span data-icon="Profile"></span><h3>Ta vie en films</h3><p>Découvre tes heures de visionnage, retrouve tes favoris et collectionne des cartes au fil de tes découvertes.</p><button data-feature="Profile">Voir un profil →</button></article>
+        </div>
+      </div>
+    </section>
+    <section id="faq" class="wrap">
+      <div><h2>Questions fréquentes</h2><a href="/fr/support">Consulter l’aide →</a></div>
+      <div>
+        <details id="release"><summary>Quand pourrai-je télécharger PlotPup ?</summary><p>PlotPup est en phase de test sur iPhone. L’app sera bientôt disponible gratuitement sur l’App Store. Les données de la démo se réinitialisent quand tu recharges la page.</p></details>
+        <details><summary>Puis-je regarder des films dans PlotPup ?</summary><p>PlotPup sert à suivre tes visionnages. Grâce à JustWatch, chaque fiche indique où regarder, louer ou acheter le titre dans ton pays.</p></details>
+        <details><summary>Puis-je importer mon historique TV Time ou Trakt ?</summary><p>Oui. Dans les réglages, choisis « Import history » et sélectionne ton export. Vérifie les correspondances avant d’importer les titres avec leurs dates d’origine.</p></details>
+        <details><summary>Pup me préviendra des nouveaux épisodes ?</summary><p>Oui. Consulte le calendrier des sorties ou choisis l’heure de ton rappel le jour de la diffusion.</p></details>
+        <details><summary>Que devient mon historique ?</summary><p>Il reste sur ton téléphone, avec une sauvegarde sur ton compte. PlotPup ne contient ni pub ni outil de pistage. Pour en savoir plus sur ton profil public et tes données, consulte notre <a href="/fr/privacy">politique de confidentialité</a>.</p></details>
+      </div>
+    </section>
+  </main>
+  <footer class="foot">
+    <div class="wrap">
+      <a class="brand" href="/fr/"><span class="mark"></span>PlotPup</a>
+      <nav><a href="/fr/support">Aide</a><a href="/fr/privacy">Confidentialité</a></nav>
+      <p class="credits">Données et images de TMDB. <span lang="en">This product uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</span> Disponibilités fournies par JustWatch.</p>
+    </div>
+  </footer>
+
+</body></html>

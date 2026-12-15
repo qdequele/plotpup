@@ -30,7 +30,7 @@ export function DetailHeader({
       <View style={{ height }}>
         {uri ? <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} /> : null}
         <LinearGradient
-          colors={['rgba(16,16,16,0.35)', 'rgba(16,16,16,0)', Colors.background]}
+          colors={['rgba(255,248,233,0.85)', 'rgba(255,248,233,0)', Colors.background]}
           locations={[0, 0.35, 1]}
           style={StyleSheet.absoluteFill}
         />
@@ -57,7 +57,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
     gap: Spacing.lg,
     paddingHorizontal: Spacing.lg,
-    marginTop: -70,
+    marginTop: -40,
   },
-  poster: { borderWidth: 1, borderColor: Colors.border },
+  poster: { borderWidth: 3, borderColor: Colors.background },
 });

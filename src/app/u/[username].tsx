@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { ActionSheetIOS, Alert, Platform, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -20,7 +21,7 @@ export default function PublicProfileScreen() {
 
   if (isLoading) return <Loading />;
   if (error) return <ErrorState error={error} />;
-  if (!data) return <EmptyState icon="person" title="No such profile" message={`Nobody is called @${username}.`} />;
+  if (!data) return <EmptyState icon="person" title={tr("No such profile")} message={tr("Nobody is called @{0}.", username)} />;
 
   const { profile } = data;
   const isMe = session?.user.id === profile.id;
@@ -57,12 +58,12 @@ export default function PublicProfileScreen() {
       <View style={{ paddingHorizontal: Spacing.lg }}>
         {isMe ? (
           <View style={{ flexDirection: 'row', gap: Spacing.md }}>
-            <Button title="Edit profile" kind="secondary" style={{ flex: 1 }} onPress={() => router.push('/profile-edit')} />
+            <Button title={tr("Edit profile")} kind="secondary" style={{ flex: 1 }} onPress={() => router.push('/profile-edit')} />
             <Button
-              title="Share"
+              title={tr("Share")}
               kind="ghost"
               style={{ flex: 1 }}
-              onPress={() => Share.share({ message: `My shows and movies on Showframe: @${profile.username}` })}
+              onPress={() => Share.share({ message: tr("My shows and movies on PlotPup: @{0}", profile.username) })}
             />
           </View>
         ) : session && blocked ? (
@@ -73,14 +74,14 @@ export default function PublicProfileScreen() {
       </View>
 
       <CardRow cards={cards} user={isMe ? undefined : profile.username ?? undefined} />
-      <TitleRow title="Favourite shows" items={shows} ranked />
-      <TitleRow title="Favourite movies" items={movies} ranked />
-      <TitleRow title="Watching now" items={data.watching} />
-      <TitleRow title="Recently watched" items={data.recent} />
-      <TitleRow title="Watchlist" items={data.watchlist} />
+      <TitleRow title={tr("Favourite shows")} items={shows} ranked />
+      <TitleRow title={tr("Favourite movies")} items={movies} ranked />
+      <TitleRow title={tr("Watching now")} items={data.watching} />
+      <TitleRow title={tr("Recently watched")} items={data.recent} />
+      <TitleRow title={tr("Watchlist")} items={data.watchlist} />
       {nothing ? (
         <T variant="caption" style={{ textAlign: 'center', paddingHorizontal: Spacing.xl }}>
-          {isMe ? 'Follow shows or mark movies as watched, and they will show up here.' : 'Nothing to show yet.'}
+          {isMe ? tr("Follow shows or mark movies as watched, and they will show up here.") : tr("Nothing to show yet.")}
         </T>
       ) : null}
     </ScrollView>
@@ -88,11 +89,11 @@ export default function PublicProfileScreen() {
 }
 
 const REASONS: { reason: ReportReason; label: string }[] = [
-  { reason: 'spam', label: 'Spam' },
-  { reason: 'harassment', label: 'Harassment or bullying' },
-  { reason: 'inappropriate', label: 'Offensive name, bio or message' },
-  { reason: 'impersonation', label: 'Pretending to be someone else' },
-  { reason: 'other', label: 'Something else' },
+  { reason: 'spam', get label() { return tr("Spam"); } },
+  { reason: 'harassment', get label() { return tr("Harassment or bullying"); } },
+  { reason: 'inappropriate', get label() { return tr("Offensive name, bio or message"); } },
+  { reason: 'impersonation', get label() { return tr("Pretending to be someone else"); } },
+  { reason: 'other', get label() { return tr("Something else"); } },
 ];
 
 /** iOS action sheet, or an alert with buttons elsewhere. */
@@ -102,17 +103,17 @@ function choose(title: string, options: { label: string; destructive?: boolean; 
       {
         title,
         message,
-        options: [...options.map((o) => o.label), 'Cancel'],
+        options: [...options.map((o) => o.label), tr("Cancel")],
         destructiveButtonIndex: options.flatMap((o, i) => (o.destructive ? [i] : [])),
         cancelButtonIndex: options.length,
-        userInterfaceStyle: 'dark',
+        userInterfaceStyle: 'light',
       },
       (i) => options[i]?.run()
     );
   } else {
     Alert.alert(title, message, [
       ...options.map((o) => ({ text: o.label, onPress: o.run, style: o.destructive ? ('destructive' as const) : undefined })),
-      { text: 'Cancel', style: 'cancel' },
+      { text: tr("Cancel"), style: 'cancel' },
     ]);
   }
 }
@@ -121,17 +122,17 @@ function choose(title: string, options: { label: string; destructive?: boolean; 
 function PersonMenu({ id, name, blocked }: { id: string; name: string; blocked: boolean }) {
   const block = useBlockAction();
   const report = useReport();
-  const fail = (e: Error) => Alert.alert('Something went wrong', e.message);
+  const fail = (e: Error) => Alert.alert(tr("Something went wrong"), e.message);
 
   const askBlock = () =>
-    Alert.alert(`Block ${name}?`, 'You won’t be friends anymore, and neither of you can send the other a request or a recommendation.', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Block', style: 'destructive', onPress: () => block.mutate({ action: 'block', id }, { onError: fail }) },
+    Alert.alert(tr("Block {0}?", name), tr("You won’t be friends anymore, and neither of you can send the other a request or a recommendation."), [
+      { text: tr("Cancel"), style: 'cancel' },
+      { text: tr("Block"), style: 'destructive', onPress: () => block.mutate({ action: 'block', id }, { onError: fail }) },
     ]);
 
   const askReport = () =>
     choose(
-      `Report ${name}`,
+      tr("Report {0}", name),
       REASONS.map((r) => ({
         label: r.label,
         run: () =>
@@ -140,26 +141,26 @@ function PersonMenu({ id, name, blocked }: { id: string; name: string; blocked: 
             {
               onError: fail,
               onSuccess: () =>
-                Alert.alert('Thanks, we’ll look into it', 'Reports are reviewed within 24 hours. Do you also want to block them?', [
-                  { text: 'Not now', style: 'cancel' },
-                  { text: 'Block', style: 'destructive', onPress: () => block.mutate({ action: 'block', id }, { onError: fail }) },
+                Alert.alert(tr("Thanks, we’ll look into it"), tr("Reports are reviewed within 24 hours. Do you also want to block them?"), [
+                  { text: tr("Not now"), style: 'cancel' },
+                  { text: tr("Block"), style: 'destructive', onPress: () => block.mutate({ action: 'block', id }, { onError: fail }) },
                 ]),
             }
           ),
       })),
-      'Why are you reporting this profile?'
+      tr("Why are you reporting this profile?")
     );
 
   const open = () =>
     choose(name, [
-      { label: 'Report', run: askReport },
+      { label: tr("Report"), run: askReport },
       blocked
-        ? { label: 'Unblock', run: () => block.mutate({ action: 'unblock', id }, { onError: fail }) }
-        : { label: 'Block', destructive: true, run: askBlock },
+        ? { label: tr("Unblock"), run: () => block.mutate({ action: 'unblock', id }, { onError: fail }) }
+        : { label: tr("Block"), destructive: true, run: askBlock },
     ]);
 
   return (
-    <Pressable onPress={open} hitSlop={10} accessibilityLabel="Profile options" style={{ padding: Spacing.xs }}>
+    <Pressable onPress={open} hitSlop={10} accessibilityLabel={tr("Profile options")} style={{ padding: Spacing.xs }}>
       <Icon name="more" size={22} color={Colors.text} />
     </Pressable>
   );
@@ -169,12 +170,12 @@ function BlockedNotice({ id }: { id: string }) {
   const block = useBlockAction();
   return (
     <View style={{ gap: Spacing.sm }}>
-      <T variant="caption">You blocked this person. They can’t send you friend requests or recommendations.</T>
+      <T variant="caption">{tr("You blocked this person. They can’t send you friend requests or recommendations.")}</T>
       <Button
-        title="Unblock"
+        title={tr("Unblock")}
         kind="secondary"
         loading={block.isPending}
-        onPress={() => block.mutate({ action: 'unblock', id }, { onError: (e) => Alert.alert('Something went wrong', e.message) })}
+        onPress={() => block.mutate({ action: 'unblock', id }, { onError: (e) => Alert.alert(tr("Something went wrong"), e.message) })}
       />
     </View>
   );
@@ -185,26 +186,26 @@ function FriendButton({ userId }: { userId: string }) {
   const action = useFriendAction();
   const f = friendships?.find((x) => x.other.id === userId);
   const run = (a: 'add' | 'accept' | 'remove') =>
-    action.mutate({ action: a, id: userId }, { onError: (e) => Alert.alert('Something went wrong', e.message) });
+    action.mutate({ action: a, id: userId }, { onError: (e) => Alert.alert(tr("Something went wrong"), e.message) });
 
-  if (!f) return <Button title="Add friend" icon="plus" loading={action.isPending} onPress={() => run('add')} />;
+  if (!f) return <Button title={tr("Add friend")} icon="plus" loading={action.isPending} onPress={() => run('add')} />;
   if (f.status === 'accepted') {
     return (
       <Button
-        title="Friends"
+        title={tr("Friends")}
         icon="check"
         kind="secondary"
         onPress={() =>
-          Alert.alert('Remove friend?', undefined, [
-            { text: 'Cancel', style: 'cancel' },
-            { text: 'Remove', style: 'destructive', onPress: () => run('remove') },
+          Alert.alert(tr("Remove friend?"), undefined, [
+            { text: tr("Cancel"), style: 'cancel' },
+            { text: tr("Remove"), style: 'destructive', onPress: () => run('remove') },
           ])
         }
       />
     );
   }
-  if (f.incoming) return <Button title="Accept friend request" loading={action.isPending} onPress={() => run('accept')} />;
-  return <Button title="Request sent" kind="ghost" loading={action.isPending} onPress={() => run('remove')} />;
+  if (f.incoming) return <Button title={tr("Accept friend request")} loading={action.isPending} onPress={() => run('accept')} />;
+  return <Button title={tr("Request sent")} kind="ghost" loading={action.isPending} onPress={() => run('remove')} />;
 }
 
 const styles = StyleSheet.create({

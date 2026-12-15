@@ -1,3 +1,4 @@
+import { countNoun, locale, tr } from '@/lib/i18n';
 /**
  * Curated lists (directors, actors, franchises, best of, by genre): their labels, and how much of one you have
  * seen. Plain functions, unit-tested in src/lib/__tests__/collections-test.ts. The lists themselves come from
@@ -8,30 +9,30 @@ import type { TitleStatus } from './progress';
 
 /** Discover's rows, top to bottom. */
 export const CATEGORIES: { key: CollectionCategory; title: string }[] = [
-  { key: 'franchise', title: 'Franchises & universes' },
-  { key: 'director', title: 'Great directors' },
-  { key: 'actor', title: 'Famous actors' },
-  { key: 'best', title: 'Best of all time' },
-  { key: 'award', title: 'Award winners' },
-  { key: 'decade', title: 'By decade' },
-  { key: 'country', title: 'Around the world' },
-  { key: 'holiday', title: 'Seasonal' },
-  { key: 'genre', title: 'By genre' },
+  { key: 'franchise', get title() { return tr("Franchises & universes"); } },
+  { key: 'director', get title() { return tr("Great directors"); } },
+  { key: 'actor', get title() { return tr("Famous actors"); } },
+  { key: 'best', get title() { return tr("Best of all time"); } },
+  { key: 'award', get title() { return tr("Award winners"); } },
+  { key: 'decade', get title() { return tr("By decade"); } },
+  { key: 'country', get title() { return tr("Around the world"); } },
+  { key: 'holiday', get title() { return tr("Seasonal"); } },
+  { key: 'genre', get title() { return tr("By genre"); } },
 ];
 
 export const isPersonList = (category: CollectionCategory) => category === 'director' || category === 'actor';
 
 /** "12 movies · 3 series", "1 movie", "4 series". */
 export function countLabel(c: Pick<CollectionSummary, 'movies' | 'shows'>) {
-  return [c.movies ? `${c.movies} ${c.movies === 1 ? 'movie' : 'movies'}` : '', c.shows ? `${c.shows} series` : '']
+  return [c.movies ? countNoun(c.movies, 'movie') : '', c.shows ? locale() === 'en' ? `${c.shows} series` : countNoun(c.shows, 'show') : '']
     .filter(Boolean)
     .join(' · ');
 }
 
 /** The line under a list's name: what kind of person, or what is in it. */
 export function subtitle(c: Pick<CollectionSummary, 'category' | 'movies' | 'shows'>) {
-  if (c.category === 'director') return `Director · ${countLabel(c)}`;
-  if (c.category === 'actor') return `Actor · ${countLabel(c)}`;
+  if (c.category === 'director') return tr("Director · {0}", countLabel(c));
+  if (c.category === 'actor') return tr("Actor · {0}", countLabel(c));
   return countLabel(c);
 }
 
@@ -64,7 +65,7 @@ const FAN_OF = new Set<CollectionCategory>(['director', 'actor', 'franchise']);
 
 /** The badge a completed list earns: "Fan of Christopher Nolan", "Completed Top rated movies". */
 export function badgeLabel(c: Pick<CollectionSummary, 'category' | 'title'>) {
-  return FAN_OF.has(c.category) ? `Fan of ${c.title}` : `Completed ${c.title}`;
+  return FAN_OF.has(c.category) ? tr("Fan of {0}", c.title) : tr("Completed {0}", c.title);
 }
 
 /** Lists whose every title is seen, in their order. `title_ids` holds "tv-1396"-style ids. */

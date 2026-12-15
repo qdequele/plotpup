@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -41,15 +42,15 @@ export default function RecommendScreen() {
       {
         onSuccess: () => {
           closeModal();
-          Alert.alert('Sent', `Recommended to ${picked.size} friend${picked.size === 1 ? '' : 's'}.`);
+          Alert.alert(tr("Sent"), tr("Recommended to {0} friend{1}.", picked.size, picked.size === 1 ? '' : 's'));
         },
-        onError: (e) => Alert.alert('Could not send', e.message),
+        onError: (e) => Alert.alert(tr("Could not send"), e.message),
       }
     );
 
   return (
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">
-      <Stack.Screen options={{ title: 'Recommend', headerRight: () => <HeaderClose /> }} />
+      <Stack.Screen options={{ title: tr("Recommend"), headerRight: () => <HeaderClose /> }} />
       <View style={styles.title}>
         <Poster path={p.poster} width={56} label={p.name} />
         <View style={{ flex: 1 }}>
@@ -57,14 +58,14 @@ export default function RecommendScreen() {
             {p.name}
           </T>
           <T variant="caption">
-            {p.kind === 'tv' ? 'Show' : 'Movie'}
+            {p.kind === 'tv' ? tr("Show") : tr("Movie")}
             {p.year ? ` · ${p.year}` : ''}
           </T>
         </View>
       </View>
 
       <View style={{ gap: Spacing.sm }}>
-        <T variant="label">To</T>
+        <T variant="label">{tr("To")}</T>
         {isLoading ? <Loading /> : null}
         {friends.map((f) => (
           <Pressable key={f.other.id} onPress={() => toggle(f.other.id)} style={styles.friend}>
@@ -77,8 +78,8 @@ export default function RecommendScreen() {
         ))}
         {!isLoading && friends.length === 0 ? (
           <View style={{ gap: Spacing.sm }}>
-            <T variant="caption">You need friends to send recommendations.</T>
-            <Button title="Find friends" kind="secondary" icon="people" onPress={() => router.replace('/friends')} />
+            <T variant="caption">{tr("You need friends to send recommendations.")}</T>
+            <Button title={tr("Find friends")} kind="secondary" icon="people" onPress={() => router.replace('/friends')} />
           </View>
         ) : null}
       </View>
@@ -86,11 +87,11 @@ export default function RecommendScreen() {
       {friends.length > 0 ? (
         <>
           <View style={{ gap: Spacing.sm }}>
-            <T variant="label">Message</T>
+            <T variant="label">{tr("Message")}</T>
             <Field
               value={message}
               onChangeText={setMessage}
-              placeholder="Why they should watch it (optional)"
+              placeholder={tr("Why they should watch it (optional)")}
               maxLength={280}
               multiline
               autoCorrect
@@ -98,7 +99,7 @@ export default function RecommendScreen() {
             />
           </View>
           <Button
-            title={picked.size > 1 ? `Send to ${picked.size} friends` : 'Send'}
+            title={picked.size > 1 ? tr("Send to {0} friends", picked.size) : tr("Send")}
             icon="send"
             loading={send.isPending}
             disabled={picked.size === 0}

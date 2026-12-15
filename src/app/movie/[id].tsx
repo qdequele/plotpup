@@ -1,3 +1,4 @@
+import { tr, locale } from '@/lib/i18n';
 import { useLocalSearchParams } from 'expo-router';
 import { Alert, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -31,7 +32,7 @@ export default function MovieScreen() {
   const onWatchlist = !!saved && !watched;
   const released = !movie.release_date || movie.release_date <= todayISO();
   const full = details.data;
-  const onError = (e: Error) => Alert.alert('Something went wrong', e.message);
+  const onError = (e: Error) => Alert.alert(tr("Something went wrong"), e.message);
 
   const meta = [
     year(movie.release_date),
@@ -48,7 +49,7 @@ export default function MovieScreen() {
               style={{ flex: 1 }}
               kind={onWatchlist ? 'secondary' : 'ghost'}
               icon={onWatchlist ? 'bookmarkFill' : 'bookmark'}
-              title={onWatchlist ? 'On watchlist' : 'Watchlist'}
+              title={onWatchlist ? tr("On watchlist") : tr("Watchlist")}
               onPress={() =>
                 onWatchlist
                   ? remove.mutate(id, { onError })
@@ -60,7 +61,7 @@ export default function MovieScreen() {
               style={{ flex: 1 }}
               kind={watched ? 'secondary' : 'primary'}
               icon={watched ? 'checkCircle' : 'eye'}
-              title={watched ? 'Watched' : 'Mark watched'}
+              title={watched ? tr("Watched") : tr("Mark watched")}
               onPress={() =>
                 full &&
                 save.mutate(
@@ -84,9 +85,9 @@ export default function MovieScreen() {
           />
           {watched ? <RatingRow kind="movie" id={id} rating={saved?.rating ?? null} /> : null}
           {watched && saved?.watched_at ? (
-            <T variant="caption">Watched on {new Date(saved.watched_at).toLocaleDateString()}</T>
+            <T variant="caption">{tr("Watched on")} {new Date(saved.watched_at).toLocaleDateString(locale())}</T>
           ) : !released ? (
-            <T variant="caption">Releases {formatDate(movie.release_date)}</T>
+            <T variant="caption">{tr("Releases")} {formatDate(movie.release_date)}</T>
           ) : null}
           {full?.tagline ? (
             <T style={{ fontStyle: 'italic' }} color={Colors.textSecondary}>

@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 import { router } from 'expo-router';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -26,8 +27,8 @@ export default function InboxScreen() {
       ListEmptyComponent={
         <EmptyState
           icon="inbox"
-          title="No recommendations yet"
-          message="When a friend recommends a show or movie to you, it lands here."
+          title={tr("No recommendations yet")}
+          message={tr("When a friend recommends a show or movie to you, it lands here.")}
         />
       }
       renderItem={({ item }) => (
@@ -49,7 +50,7 @@ export default function InboxScreen() {
               <T variant="caption" color={Colors.accent} onPress={() => router.push(`/u/${item.from.username}`)}>
                 @{item.from.username}
               </T>{' '}
-              · {item.title.kind === 'tv' ? 'Show' : 'Movie'}
+              · {item.title.kind === 'tv' ? tr("Show") : tr("Movie")}
               {item.title.year ? ` · ${item.title.year}` : ''} · {relativeDays(item.created_at.slice(0, 10))}
             </T>
             {item.message ? <T color={Colors.textSecondary}>“{item.message}”</T> : null}

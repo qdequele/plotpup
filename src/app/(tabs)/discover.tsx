@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n';
 import { Link, router } from 'expo-router';
 import { useDeferredValue, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
@@ -27,17 +28,17 @@ export default function DiscoverScreen() {
   return (
     <View style={{ flex: 1, paddingTop: insets.top }}>
       <ScreenTitle
-        title="Discover"
+        title={tr("Discover")}
         right={
           <Pressable
             onPress={() => router.push('/bulk-seen')}
             hitSlop={10}
             accessibilityRole="button"
-            accessibilityLabel="Mark what you’ve already seen"
+            accessibilityLabel={tr("Mark what you’ve already seen")}
             style={({ pressed }) => [styles.catchUp, pressed && { opacity: 0.7 }]}>
             <Icon name="grid" size={14} color={Colors.text} />
             <T variant="caption" color={Colors.text} style={{ fontWeight: '600' }}>
-              Already seen?
+              {tr("Already seen?")}
             </T>
           </Pressable>
         }
@@ -47,7 +48,7 @@ export default function DiscoverScreen() {
         <TextInput
           value={query}
           onChangeText={setQuery}
-          placeholder="Search shows and movies"
+          placeholder={tr("Search shows and movies")}
           placeholderTextColor={Colors.textMuted}
           style={styles.searchInput}
           returnKeyType="search"
@@ -88,7 +89,7 @@ function SearchResults({ query, bottom }: { query: string; bottom: number }) {
           />
         ) : undefined
       }
-      ListEmptyComponent={isPlaceholderData ? undefined : <T variant="caption" style={{ textAlign: 'center', marginTop: Spacing.xl }}>No results for “{query}”</T>}
+      ListEmptyComponent={isPlaceholderData ? undefined : <T variant="caption" style={{ textAlign: 'center', marginTop: Spacing.xl }}>{tr("No results for “")}{query}”</T>}
       renderItem={({ item }) => {
         const isTv = item.media_type === 'tv';
         const title = isTv ? item.name : item.title;
@@ -106,7 +107,7 @@ function SearchResults({ query, bottom }: { query: string; bottom: number }) {
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <Icon name={isTv ? 'tv' : 'film'} size={12} color={Colors.textSecondary} />
                 <T variant="caption">
-                  {isTv ? 'Series' : 'Movie'}
+                  {isTv ? tr("Series") : tr("Movie")}
                   {date ? ` · ${year(date)}` : ''}
                 </T>
               </View>
@@ -136,14 +137,14 @@ function Browse({ bottom }: { bottom: number }) {
 
   return (
     <ScrollView contentContainerStyle={{ paddingBottom: bottom, gap: Spacing.xl }} keyboardDismissMode="on-drag">
-      <Carousel title="Trending shows" kind="tv" items={trendingTv.data} />
-      <Carousel title="Popular shows" kind="tv" items={popularTv.data} />
-      <Carousel title="Trending movies" kind="movie" items={trendingMovies.data} />
+      <Carousel title={tr("Trending shows")} kind="tv" items={trendingTv.data} />
+      <Carousel title={tr("Popular shows")} kind="tv" items={popularTv.data} />
+      <Carousel title={tr("Trending movies")} kind="movie" items={trendingMovies.data} />
       {/* The lists sit between what's new and what's coming: a franchise row right under the trending ones. */}
       {rows.map((row) => (
         <CollectionRow key={row.key} title={row.title} lists={row.lists} />
       ))}
-      <Carousel title="Coming soon to theaters" kind="movie" items={upcomingMovies.data} />
+      <Carousel title={tr("Coming soon to theaters")} kind="movie" items={upcomingMovies.data} />
     </ScrollView>
   );
 }

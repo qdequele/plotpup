@@ -1,108 +1,81 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
+<!DOCTYPE html><html lang="en"><head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Showframe: track every show and movie you watch</title>
-  <meta name="description" content="Showframe keeps track of the shows and movies you watch: the next episode of everything you follow, a calendar of what airs soon, reminders on release day, and your whole history, backed up.">
-  <meta name="theme-color" content="#101010">
-  <meta property="og:title" content="Showframe">
-  <meta property="og:description" content="A TV and movie tracker for iPhone. It remembers where you are in every show and tells you when the next episode is out.">
+  <title>PlotPup — Your TV &amp; movie tracker for iPhone</title>
+  <meta name="description" content="Remember your next episode, find out when your shows return and let Pup pick a movie from your watchlist. Try PlotPup right here.">
+  <meta name="theme-color" content="#fff8e9">
+  <meta property="og:title" content="PlotPup — Never lose your spot.">
+  <meta property="og:description" content="A TV and movie tracker for iPhone. Try the interactive demo.">
   <meta property="og:image" content="/apple-touch-icon.png">
-  <meta name="twitter:card" content="summary">
   <link rel="icon" href="/favicon.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/styles.css">
+  <script defer="" src="/catalog.js"></script>
+  <script defer="" src="/demo.js"></script>
+  <link rel="alternate" hreflang="fr" href="/fr/">
+  <link rel="alternate" hreflang="es" href="/es/">
+  <link rel="alternate" hreflang="de" href="/de/">
+  <link rel="alternate" hreflang="it" href="/it/">
+  <link rel="alternate" hreflang="en" href="/">
+  <script src="/language.js"></script>
 </head>
 <body>
   <header class="top">
     <div class="wrap">
-      <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>Showframe</a>
-      <nav class="nav">
-        <a href="/support">Help</a>
-        <a href="/privacy">Privacy</a>
-      </nav>
-    </div>
+      <a class="brand" href="/"><span class="mark"></span>PlotPup</a>
+      <nav class="nav"><a href="#features">Features</a><a href="#faq">FAQ</a><a href="/support">Help</a></nav>
+      <a class="release" href="#release"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 1c.2 2.4-1.9 5-4.6 5.2C12 3.9 14.3 1.3 17 1ZM21.6 17c-.7 2-2.8 6-5.2 6-1.4 0-2.1-.9-4-.9-1.6 0-2.6.9-4 .9C5.7 23 2 16.9 2 12.2 2 6.7 6.6 5 9.2 6c1.4.5 2.1 1 3.2 1 1.1 0 2.5-1.2 4.7-1.2 2.3 0 3.7 1.1 4.4 2.1-4.1 2.4-3.8 7.3.1 9.1Z"></path></svg>Coming soon</a>
+    <details class="languages"><summary aria-label="Language · English"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><ellipse cx="12" cy="12" rx="4" ry="10"></ellipse><path d="M2 12h20"></path></svg>EN</summary><div><a lang="fr" hreflang="fr" href="/fr/">Français</a><a lang="es" hreflang="es" href="/es/">Español</a><a lang="de" hreflang="de" href="/de/">Deutsch</a><a lang="it" hreflang="it" href="/it/">Italiano</a><a lang="en" hreflang="en" href="/?lang=en" aria-current="true">English</a></div></details></div>
   </header>
-
   <main>
-    <section class="hero">
-      <div class="wrap">
-        <div>
-          <h1 class="display">Every episode,<br><em>framed.</em></h1>
-          <p class="lede">A TV and movie tracker for iPhone. It remembers where you are in every show you follow and tells you when the next episode is out.</p>
-          <p class="status"><span class="dot" aria-hidden="true"></span>In TestFlight now. Free on the App Store soon, with no ads.</p>
+    <section class="wrap hero">
+      <div class="pitch">
+        <h1>Never lose<br>your <em>spot.<svg viewBox="0 0 260 27" aria-hidden="true"><path d="M4 20Q110 -6 250 13Q263 17 249 20Q148 11 8 26Q-1 27 4 20"></path></svg></em></h1>
+        <p>PlotPup remembers where you left off in every show and helps you pick a movie for tonight.</p>
+        <a class="cta" id="try" href="#demo">Try the demo <span>→</span></a>
+        <img class="sofa" src="/sofa.svg" width="480" height="202" alt="Pup curled up with popcorn and a remote">
+      </div>
+      <div class="stage" id="demo">
+        <svg class="doodles" viewBox="0 0 540 630" aria-hidden="true">
+          <path fill="#ffca70" d="M25 350C-9 223 42 98 184 69C328 39 442 76 510 223C570 351 521 501 382 552C201 618 64 503 25 350"></path>
+          <g fill="#fff3cd" stroke="#382022" stroke-width="3.6" stroke-linejoin="round"><path d="M60 177q-3 27-23 32 19 3 23 30 4-25 23-30-20-6-23-32Z"></path><path d="M465 399q-3 20-20 24 17 3 21 24 3-20 20-25-18-5-21-23Z"></path></g>
+          <path d="M426 71l18-29m-1 50 36-14m-30 37 26 6M88 516l-18 25m5-46-33 10" fill="none" stroke="#392122" stroke-width="7" stroke-linecap="round"></path>
+        </svg>
+        <div class="phone" role="region" aria-label="Interactive PlotPup demo">
+          <div class="status">9:41 <span></span><svg viewBox="0 0 69 14" width="56" aria-hidden="true"><path d="M0 13V9H3V13M5 13V7H8V13M10 13V4H13V13M15 13V1H18V13M22 4Q31-3 40 4L31 13Z"></path><rect x="45" y="2" width="21" height="11" rx="3"></rect></svg></div>
+          <div class="screen" id="screen"><noscript>Enable JavaScript to try PlotPup.</noscript></div>
+          <nav class="tabs" aria-label="Demo screens"></nav>
+          <div class="notice" role="status"></div>
         </div>
-        <div class="phone">
-          <img src="/screens/watch-next.jpg" width="600" height="1303" alt="The Watch next screen: the next episode of four shows, each with a box to tick it off.">
+      </div>
+    </section>
+    <section id="features">
+      <div class="wrap">
+        <h2>One more episode?</h2>
+        <div class="features">
+          <article><span data-icon="Shows"></span><h3>Right where you left off</h3><p>Tick off an episode and the next one takes its place. Catching up after a long break? Mark a whole season in one go.</p><button data-feature="Shows">Try tracking a show →</button></article>
+          <article><span data-icon="Movies"></span><h3>Let Pup pick tonight</h3><p>Save films as you find them. When nobody can agree on what to watch, let Pup draw a title from your list.</p><button data-feature="Movies">Pick a movie →</button></article>
+          <article><span data-icon="Profile"></span><h3>Your life in movies</h3><p>See how many hours you’ve spent on screen, keep your favourites together and collect cards as you hit milestones.</p><button data-feature="Profile">See a profile →</button></article>
         </div>
       </div>
     </section>
-
-    <section class="screens" aria-label="Screens from the app">
-      <div class="gallery">
-        <figure>
-          <div class="phone"><img src="/screens/my-shows.jpg" width="600" height="1303" loading="lazy" alt="My shows: posters with a progress bar under each."></div>
-          <figcaption>Every show you follow, with how far you've got. Here, 8 of 24 episodes into The Rings of Power, and Silo all caught up.</figcaption>
-        </figure>
-        <figure>
-          <div class="phone"><img src="/screens/show.jpg" width="600" height="1303" loading="lazy" alt="A show page with the backdrop, a rating and the episodes of each season."></div>
-          <figcaption>Tick off an episode or a whole season. Long-press an episode to mark everything before it as watched.</figcaption>
-        </figure>
-        <figure>
-          <div class="phone"><img src="/screens/lists.jpg" width="600" height="1303" loading="lazy" alt="Lists of directors, actors, the best of all time and award winners."></div>
-          <figcaption>Lists to work through: 14 Nolan films, 39 by Spielberg, Oscar winners, the best of every genre.</figcaption>
-        </figure>
-        <figure>
-          <div class="phone"><img src="/screens/list.jpg" width="600" height="1303" loading="lazy" alt="The Top rated movies list: 49 of 100 seen."></div>
-          <figcaption>49 of the 100 top rated movies seen. Hide those, or put the rest on your watchlist in one tap.</figcaption>
-        </figure>
-        <figure>
-          <div class="phone"><img src="/screens/discover.jpg" width="600" height="1303" loading="lazy" alt="Discover: trending shows, popular shows and trending movies."></div>
-          <figcaption>What's trending this week, and search across every show and movie on TMDB.</figcaption>
-        </figure>
-        <figure>
-          <div class="phone"><img src="/screens/profile.jpg" width="600" height="1303" loading="lazy" alt="The Profile screen: time spent on shows and movies, and collected cards."></div>
-          <figcaption>2,478 episodes and 168 movies so far. Milestones and streaks earn cards along the way.</figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section class="note">
-      <div class="wrap">
-        <!-- DRAFT: Quentin, rewrite this note in your own words before launch. -->
-        <h2>Why I made it</h2>
-        <p>I keep track of everything I watch, and I wanted a tracker that does just that, quickly and without ads. So I built one.</p>
-        <p>If you're coming from TV Time or Trakt, you can bring your history with you, with the dates you watched things. Showframe is a one-person project. If something is broken or missing, <a href="/support">tell me</a>.</p>
-        <p class="sign">Quentin</p>
-      </div>
-    </section>
-
-    <section class="more">
-      <div class="wrap">
-        <h2>Also in the app</h2>
-        <dl class="specs">
-          <div><dt>Upcoming</dt><dd>A calendar of the next episodes of everything you follow.</dd></div>
-          <div><dt>Reminders</dt><dd>A notification on release day, at the time you pick.</dd></div>
-          <div><dt>Where to watch</dt><dd>Which streaming services have a title in your country, from JustWatch.</dd></div>
-          <div><dt>Ratings</dt><dd>One to five stars for a show or a movie, and an emoji for an episode.</dd></div>
-          <div><dt>Friends</dt><dd>See what friends are watching and send them a recommendation with a note. Optional.</dd></div>
-          <div><dt>Your data</dt><dd>Saved on your phone and backed up to your account. No ads or trackers, and you can delete your account from Settings. The <a href="/privacy">privacy policy</a> has the details.</dd></div>
-        </dl>
+    <section id="faq" class="wrap">
+      <div><h2>Good questions.</h2><a href="/support">Visit the help centre →</a></div>
+      <div>
+        <details id="release"><summary>When can I get PlotPup?</summary><p>PlotPup is in testing on iPhone. The free App Store release is coming soon. Until then, the demo uses sample data that resets when you reload this page.</p></details>
+        <details><summary>Can I watch movies in PlotPup?</summary><p>PlotPup tracks what you watch. Open a movie or series to see where you can stream, rent or buy it in your country, with data from JustWatch.</p></details>
+        <details><summary>Can I bring my TV Time or Trakt history?</summary><p>Yes. In Settings, choose Import history and select your export. Preview the matches before bringing over the titles and their original watch dates.</p></details>
+        <details><summary>Will Pup remind me about new episodes?</summary><p>Yes. Check the Upcoming calendar or choose a time to receive a reminder on release day.</p></details>
+        <details><summary>What happens to my watch history?</summary><p>Your history lives on your phone and is backed up to your account. PlotPup has no ads or tracking SDKs. Read the <a href="/privacy">privacy policy</a> for details about your public profile and your data.</p></details>
       </div>
     </section>
   </main>
-
   <footer class="foot">
     <div class="wrap">
-      <div><a class="brand" href="/"><span class="mark" aria-hidden="true" style="--s:20px"></span>Showframe</a></div>
+      <a class="brand" href="/"><span class="mark"></span>PlotPup</a>
       <nav><a href="/support">Help</a><a href="/privacy">Privacy</a></nav>
       <p class="credits">Show and movie data and images come from TMDB. This product uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB. Where-to-watch data from JustWatch.</p>
     </div>
   </footer>
-  <script>
-    const top = document.querySelector('.top');
-    addEventListener('scroll', () => top.classList.toggle('scrolled', scrollY > 8), { passive: true });
-  </script>
-</body>
-</html>
+
+</body></html>
