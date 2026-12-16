@@ -8,8 +8,8 @@ which nobody sees.
 
 1. **Check the five listings** in App Store Connect. The PlotPup name and localized copy were verified
    on 2026-12-16 for en-US, fr-FR, es-ES, de-DE and it. The source is `store.config.json`.
-2. **Deploy the website** (`website/`, see its README) and check `/privacy` and `/support` load. Then make
-   sure `SITE_URL` in `src/constants/site.ts` matches the real address.
+2. **Check the website** at https://plotpup.com. Verify the marketing, support and privacy links for each
+   language in `store.config.json`. The table below shows the English URLs.
 3. **Apply the moderation migration and deploy the delete-account function** (they ship with this change):
    the migration runs on merge to `main`; deploy the function with `supabase functions deploy delete-account`.
 4. **Create the review account** (below) and check it signs in with a password on a TestFlight build.
@@ -30,9 +30,9 @@ which nobody sees.
 | Secondary category | Lifestyle |
 | Content rights | Yes, contains third-party content (TMDB data and images, used under TMDB's API terms with attribution) |
 | Age rating | 12+ (see below) |
-| Privacy policy URL | https://showframe.vercel.app/privacy |
-| Support URL | https://showframe.vercel.app/support |
-| Marketing URL | https://showframe.vercel.app |
+| Privacy policy URL | https://plotpup.com/privacy?lang=en |
+| Support URL | https://plotpup.com/support?lang=en |
+| Marketing URL | https://plotpup.com/?lang=en |
 | Copyright | 2026 QFactory |
 | Price | Free |
 

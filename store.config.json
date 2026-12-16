@@ -26,9 +26,9 @@
           "tv"
         ],
         "promoText": "Know what's next in every show you follow. Tick off episodes in one tap, see what airs this week, and get a reminder on release day.",
-        "marketingUrl": "https://showframe.vercel.app",
-        "supportUrl": "https://showframe.vercel.app/support",
-        "privacyPolicyUrl": "https://showframe.vercel.app/privacy"
+        "marketingUrl": "https://plotpup.com/?lang=en",
+        "supportUrl": "https://plotpup.com/support?lang=en",
+        "privacyPolicyUrl": "https://plotpup.com/privacy?lang=en"
       },
       "fr-FR": {
         "title": "PlotPup",
@@ -49,9 +49,9 @@
           "télévision"
         ],
         "promoText": "Tu en étais où, déjà ? Retrouve le prochain épisode, coche tes films vus et reçois un rappel le jour de la sortie.",
-        "marketingUrl": "https://showframe.vercel.app",
-        "supportUrl": "https://showframe.vercel.app/support",
-        "privacyPolicyUrl": "https://showframe.vercel.app/privacy"
+        "marketingUrl": "https://plotpup.com/fr?lang=fr",
+        "supportUrl": "https://plotpup.com/fr/support?lang=fr",
+        "privacyPolicyUrl": "https://plotpup.com/fr/privacy?lang=fr"
       },
       "es-ES": {
         "title": "PlotPup",
@@ -71,9 +71,9 @@
           "colección"
         ],
         "promoText": "¿Por qué episodio ibas? Retoma tus series, apunta las películas que quieres ver y recibe un aviso el día del estreno.",
-        "marketingUrl": "https://showframe.vercel.app",
-        "supportUrl": "https://showframe.vercel.app/support",
-        "privacyPolicyUrl": "https://showframe.vercel.app/privacy"
+        "marketingUrl": "https://plotpup.com/es?lang=es",
+        "supportUrl": "https://plotpup.com/es/support?lang=es",
+        "privacyPolicyUrl": "https://plotpup.com/es/privacy?lang=es"
       },
       "de-DE": {
         "title": "PlotPup",
@@ -93,9 +93,9 @@
           "TV"
         ],
         "promoText": "Wo warst du noch mal? Finde die nächste Folge, merke dir Filme vor und lass dich am Erscheinungstag erinnern.",
-        "marketingUrl": "https://showframe.vercel.app",
-        "supportUrl": "https://showframe.vercel.app/support",
-        "privacyPolicyUrl": "https://showframe.vercel.app/privacy"
+        "marketingUrl": "https://plotpup.com/de?lang=de",
+        "supportUrl": "https://plotpup.com/de/support?lang=de",
+        "privacyPolicyUrl": "https://plotpup.com/de/privacy?lang=de"
       },
       "it": {
         "title": "PlotPup",
@@ -116,9 +116,9 @@
           "tv"
         ],
         "promoText": "A che episodio eri? Riprendi le tue serie, salva i film da vedere e ricevi un promemoria il giorno in cui esce una nuova puntata.",
-        "marketingUrl": "https://showframe.vercel.app",
-        "supportUrl": "https://showframe.vercel.app/support",
-        "privacyPolicyUrl": "https://showframe.vercel.app/privacy"
+        "marketingUrl": "https://plotpup.com/it?lang=it",
+        "supportUrl": "https://plotpup.com/it/support?lang=it",
+        "privacyPolicyUrl": "https://plotpup.com/it/privacy?lang=it"
       }
     }
   }
