@@ -2,10 +2,10 @@ import { tr } from '@/lib/i18n';
 import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { BadgeCard } from '@/components/badge-card';
+import { CardThumbnail } from '@/components/badge-card';
 import { Icon, T } from '@/components/ui';
 import { Colors, Spacing } from '@/constants/theme';
-import { progressLabel, showcase, type Card } from '@/lib/badges';
+import { showcase, type Card } from '@/lib/badges';
 
 const WIDTH = 132;
 
@@ -56,22 +56,9 @@ export function CardRow({
         </T>
       ) : null}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
-        {shown.map((c) => {
-          const locked = c.earnedAt === null;
-          return (
-            <Pressable
-              key={c.id}
-              onPress={() => open(c)}
-              style={({ pressed }) => [{ width: WIDTH, gap: 4 }, pressed && { opacity: 0.75, transform: [{ scale: 0.97 }] }]}>
-              <BadgeCard face={c} width={WIDTH} earnedAt={c.earnedAt} locked={locked} shine={false} />
-              {locked ? (
-                <T variant="caption" numberOfLines={1} style={{ fontSize: 11 }}>
-                  {progressLabel(c).replace(tr("Best run: "), '')}
-                </T>
-              ) : null}
-            </Pressable>
-          );
-        })}
+        {shown.map(c => (
+          <CardThumbnail key={c.id} card={c} width={WIDTH} onPress={() => open(c)} />
+        ))}
       </ScrollView>
     </View>
   );

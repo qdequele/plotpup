@@ -6,37 +6,26 @@ import { tr, locale } from '@/lib/i18n';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withTiming } from 'react-native-reanimated';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, { Easing, useReducedMotion, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withTiming } from 'react-native-reanimated';
 
-import { Icon, Logo, T, Viewfinder, type IconName } from '@/components/ui';
-import { Fonts } from '@/constants/theme';
-import { localizedFace, cardNumber, RARITIES, type CardFace, type Family } from '@/lib/badges';
+import { Icon, ProgressBar, T } from '@/components/ui';
+import { Colors, Fonts } from '@/constants/theme';
+import { localizedFace, cardNumber, progressLabel, RARITIES, type Card, type CardFace, type Family } from '@/lib/badges';
+import { cardArt } from '@/lib/card-art';
 import { imageUrl } from '@/lib/tmdb';
 
-// Collectibles keep their own dark foil and light lettering.
-const Colors = {
-  text: '#FFF8E9', textSecondary: '#D6C7B7', textMuted: '#AD9E92',
-  border: '#574942', surface: '#251D1C',
-};
-
+export const cardRadius = (width: number) => width * 0.045;
+const frameWidth = (scale: number) => Math.max(1.65, 3.5 * scale);
 export const CARD_RATIO = 1.4;
 
-const FAMILY: Record<Family, { label: string; icon: IconName }> = {
-  'time-tv': { get label() { return tr("Time on shows"); }, icon: 'tv' },
-  'time-movie': { get label() { return tr("Time on movies"); }, icon: 'film' },
-  streak: { get label() { return tr("Streak"); }, icon: 'calendar' },
-  episodes: { get label() { return tr("Episodes"); }, icon: 'tv' },
-  movies: { get label() { return tr("Movies"); }, icon: 'popcorn' },
-  finished: { get label() { return tr("Shows finished"); }, icon: 'checkCircle' },
-  rated: { get label() { return tr("Critic"); }, icon: 'star' },
-  list: { get label() { return tr("List completed"); }, icon: 'list' },
+export const familyLabel = (family: Family) => {
+  const labels = {
+    'time-tv': 'Time on shows', 'time-movie': 'Time on movies', streak: 'Streak', episodes: 'Episodes',
+    movies: 'Movies', finished: 'Shows finished', rated: 'Critic', list: 'List completed',
+  } as const;
+  return tr(labels[family]);
 };
-
-export const familyLabel = (f: Family) => FAMILY[f].label;
-
-/** Legendary cards get a holographic edge; the others a solid one in their rarity colour. */
-const HOLO = ['#FFBC58', '#5EF0D2', '#6FB6FF', '#B98CFF', '#FFBC58'] as const;
 
 function formatEarned(ms: number) {
   return new Date(ms).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' }).toUpperCase();
@@ -66,176 +55,128 @@ export function BadgeCard({
   const compact = width < 190;
   const face = localizedFace(rawFace);
   const rarity = RARITIES[face.rarity];
-  const edge = locked ? Colors.border : rarity.color;
-  const radius = 14 * s;
-  const fam = FAMILY[face.family];
+  const art = cardArt[face.id];
+  const title = art ? tr(art.name) : face.title;
+  const milestone = art ? face.title : `${face.big} ${face.unit}`;
+  const ink = locked ? Colors.textSecondary : Colors.text;
+  const accent = locked ? Colors.textSecondary : rarity.color;
+  const reduced = useReducedMotion();
+  const summary = tr("{0}, {1} card{2}", title, rarity.label, locked ? tr(", locked") : '');
+  const radius = cardRadius(width);
 
-  const border = Math.max(1.5, 2 * s);
   return (
     <View
-      style={{ width, height, borderRadius: radius, overflow: 'hidden' }}
-      accessible
-      accessibilityRole="image"
-      accessibilityLabel={tr("{0}, {1} card{2}", face.title, rarity.label, locked ? tr(", locked") : '')}>
-      {/* The edge */}
-      {face.rarity === 'legendary' && !locked ? (
-        <LinearGradient colors={HOLO} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-      ) : (
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: edge }]} />
-      )}
-
-      <View style={[styles.inner, { margin: border, borderRadius: radius - border, padding: 10 * s }]}>
-        <LinearGradient
-          colors={[locked ? 'rgba(255,255,255,0.04)' : rarity.glow, 'rgba(16,16,16,0)']}
-          start={{ x: 0.5, y: 0 }}
-          end={{ x: 0.5, y: 0.75 }}
-          style={StyleSheet.absoluteFill}
-        />
-
-        {/* Header: brand and collector number */}
-        <View style={styles.row}>
-          <T style={[styles.tiny, { fontSize: Math.max(7, 9 * s), letterSpacing: 2 * s }]}>PLOTPUP</T>
-          <T style={[styles.tiny, { fontSize: Math.max(7, 9 * s) }]}>{cardNumber(face.number)}</T>
-        </View>
-
-        {/* Art */}
-        <View
-          style={[
-            styles.art,
-            { marginTop: 7 * s, borderRadius: 6 * s, borderColor: locked ? Colors.border : rarity.color + '55' },
-          ]}>
-          <Art face={face} s={s} locked={!!locked} color={locked ? Colors.textMuted : rarity.color} />
-          {!compact ? (
-            <View style={[styles.familyChip, { top: 8 * s, left: 8 * s, paddingHorizontal: 7 * s, paddingVertical: 3 * s, gap: 4 * s }]}>
-              <Icon name={fam.icon} size={10 * s} color={locked ? Colors.textMuted : rarity.color} />
-              <T style={[styles.tiny, { fontSize: 8.5 * s, color: Colors.text }]}>{fam.label.toUpperCase()}</T>
-            </View>
-          ) : null}
-          {locked ? (
-            <View style={[styles.lock, { width: 30 * s * (compact ? 1.4 : 1), height: 30 * s * (compact ? 1.4 : 1), top: 8 * s, right: 8 * s }]}>
-              <Icon name="lock" size={13 * s * (compact ? 1.4 : 1)} color={Colors.textSecondary} />
-            </View>
-          ) : null}
-        </View>
-
-        {/* Title and text */}
-        <T
-          numberOfLines={2}
-          adjustsFontSizeToFit
-          minimumFontScale={0.7}
-          style={{
-            fontFamily: Fonts.display,
-            color: locked ? Colors.textSecondary : Colors.text,
-            fontSize: (compact ? 34 : 27) * s,
-            lineHeight: (compact ? 36 : 30) * s,
-            marginTop: 9 * s,
-          }}>
-          {face.title}
+      accessible accessibilityRole="image"
+      accessibilityLabel={[summary, milestone, progress?.label].filter(Boolean).join('. ')}
+      style={[styles.shell, {
+        width, height, borderRadius: radius, borderColor: locked ? Colors.textMuted : Colors.text,
+        borderWidth: frameWidth(s), backgroundColor: locked ? Colors.surfaceRaised : rarity.paper,
+        paddingHorizontal: 14 * s,
+      }]}>
+      <View style={[styles.row, { height: 48 * s, paddingHorizontal: 4 * s }]}>
+        <T allowFontScaling={false} style={[styles.bold, { color: ink, fontSize: (compact ? 21 : 18) * s, letterSpacing: -0.8 * s }]}>PlotPup</T>
+        <T allowFontScaling={false} style={[styles.bold, { color: accent, fontSize: (compact ? 19 : 13) * s }]}>
+          {cardNumber(face.number).replace('No. ', '#')}
         </T>
-        {!compact ? (
-          <T numberOfLines={2} style={{ color: Colors.textSecondary, fontSize: 11.5 * s, lineHeight: 15 * s, marginTop: 3 * s }}>
-            {face.description}
-          </T>
-        ) : null}
-
-        {/* Footer */}
-        {locked && progress && !compact ? (
-          <View style={{ marginTop: 9 * s, gap: 5 * s }}>
-            <View style={[styles.track, { height: 3 * s }]}>
-              <View style={{ width: `${Math.max(0, Math.min(1, progress.value)) * 100}%`, height: '100%', backgroundColor: Colors.textSecondary }} />
-            </View>
-            <T style={[styles.tiny, { fontSize: 9 * s, color: Colors.textSecondary, letterSpacing: 0.5 }]}>{progress.label.toUpperCase()}</T>
-          </View>
-        ) : (
-          <View style={[styles.row, { marginTop: compact ? 5 * s : 9 * s }]}>
-            <View style={[styles.row, { gap: 5 * s, justifyContent: 'flex-start' }]}>
-              <View style={{ width: 7 * s * (compact ? 1.5 : 1), height: 7 * s * (compact ? 1.5 : 1), borderRadius: 99, backgroundColor: edge }} />
-              <T style={[styles.tiny, { fontSize: (compact ? 12 : 9.5) * s, color: locked ? Colors.textMuted : rarity.color }]}>
-                {rarity.label.toUpperCase()}
-              </T>
-            </View>
-            {!compact ? (
-              <T style={[styles.tiny, { fontSize: 9 * s }]} numberOfLines={1}>
-                {[owner ? `@${owner}` : '', earnedAt ? formatEarned(earnedAt) : ''].filter(Boolean).join(' · ')}
-              </T>
-            ) : null}
+      </View>
+      <View style={[styles.art, { height: 178 * s, borderRadius: 6 * s, borderWidth: Math.max(1, 2 * s), borderColor: locked ? Colors.border : ink }]}>
+        <View style={[StyleSheet.absoluteFill, { opacity: locked ? 0.6 : 1 }]}>
+          {art ? <Image source={art.image} style={StyleSheet.absoluteFill} contentFit="cover" /> : <ListArt face={rawFace} s={s} />}
+        </View>
+        {locked && (
+          <View style={[styles.lock, { top: 7 * s, right: 7 * s, width: 43 * s, height: 43 * s }]}>
+            <Icon name="lock" size={23 * s} color={Colors.surface} />
           </View>
         )}
       </View>
-
-      {shine && !locked && (face.rarity === 'epic' || face.rarity === 'legendary') ? <Sheen width={width} height={height} /> : null}
+      <View style={styles.copy}>
+        <T allowFontScaling={false} adjustsFontSizeToFit minimumFontScale={0.65} numberOfLines={2}
+          style={[styles.bold, { color: ink, fontSize: (compact ? 31 : 26) * s, lineHeight: (compact ? 33 : 29) * s, letterSpacing: -0.8 * s }]}>
+          {title}
+        </T>
+        <T allowFontScaling={false} adjustsFontSizeToFit numberOfLines={compact ? 2 : 1}
+          style={[styles.bold, { color: accent, fontSize: (compact ? 22 : 16) * s, lineHeight: (compact ? 26 : 21) * s, marginTop: 4 * s }]}>
+          {milestone}
+        </T>
+        {!compact && (
+          <T allowFontScaling={false} adjustsFontSizeToFit numberOfLines={2}
+            style={{ textAlign: 'center', color: Colors.textSecondary, fontSize: 13 * s, lineHeight: 16 * s, marginTop: 5 * s }}>
+            {locked && progress ? progress.label : face.description}
+          </T>
+        )}
+      </View>
+      {locked && progress ? (
+        <ProgressBar value={progress.value} style={{ height: Math.max(3, 7 * s), backgroundColor: Colors.border }} />
+      ) : <View style={{ backgroundColor: accent, opacity: 0.25, height: Math.max(1, s) }} />}
+      <View style={[styles.row, { height: (compact ? 48 : 46) * s, gap: 5 * s, paddingHorizontal: 3 * s }]}>
+        <T allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit
+          style={[styles.bold, { color: accent, flexShrink: 1, fontSize: (compact ? 21 : 13) * s }]}>
+          {'★'.repeat(rarity.stars)} {rarity.label}
+        </T>
+        {!compact && (
+          <View style={{ flexShrink: 1, alignItems: 'flex-end' }}>
+            {[owner ? '@' + owner : '', earnedAt ? formatEarned(earnedAt) : '', locked ? tr('Locked') : ''].filter(Boolean).map(line => (
+              <T key={line} numberOfLines={1} allowFontScaling={false} adjustsFontSizeToFit
+                style={{ color: ink, fontFamily: Fonts.semibold, fontSize: 11 * s, lineHeight: 15 * s }}>{line}</T>
+            ))}
+          </View>
+        )}
+      </View>
+      {shine && !reduced && !locked && !compact && rarity.stars >= 3 && <Sheen width={width} height={height} />}
     </View>
   );
 }
 
-/** The middle of the card: posters or a portrait for list cards, a big figure inside viewfinder corners for the rest. */
-function Art({ face, s, locked, color }: { face: CardFace; s: number; locked: boolean; color: string }) {
-  const portrait = face.family === 'list' ? imageUrl(face.image, 'w500') : null;
-  const posters = face.family === 'list' ? (face.posters ?? []).map((p) => imageUrl(p, 'w342')).filter(Boolean) : [];
-  const dim = locked ? 0.25 : 1;
-
-  if (portrait || posters.length > 0) {
-    return (
-      <View style={StyleSheet.absoluteFill}>
-        {portrait ? (
-          <Image source={{ uri: portrait }} style={[StyleSheet.absoluteFill, { opacity: dim }]} contentFit="cover" contentPosition="top" />
-        ) : (
-          <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center', opacity: dim }]}>
-            {posters.slice(0, 3).map((uri, i, all) => {
-              const mid = (all.length - 1) / 2;
-              return (
-                <Image
-                  key={uri}
-                  source={{ uri: uri! }}
-                  contentFit="cover"
-                  style={{
-                    position: 'absolute',
-                    width: 92 * s,
-                    height: 138 * s,
-                    borderRadius: 4 * s,
-                    transform: [{ translateX: (i - mid) * 52 * s }, { translateY: Math.abs(i - mid) * 8 * s }, { rotate: `${(i - mid) * 9}deg` }],
-                    zIndex: i === Math.round(mid) ? 2 : 1,
-                  }}
-                />
-              );
-            })}
-          </View>
-        )}
-        <LinearGradient colors={['rgba(11,11,11,0)', 'rgba(11,11,11,0.92)']} start={{ x: 0.5, y: 0.45 }} end={{ x: 0.5, y: 1 }} style={StyleSheet.absoluteFill} />
-        <View style={[styles.figure, { bottom: 6 * s, left: 10 * s, right: 10 * s, alignItems: 'flex-start' }]}>
-          <T style={{ fontFamily: Fonts.display, fontSize: 40 * s, lineHeight: 44 * s, color }}>{face.big}</T>
-          <T style={[styles.tiny, { fontSize: 9 * s, color: Colors.text, marginTop: -2 * s }]}>{face.unit.toUpperCase()}</T>
-        </View>
-      </View>
-    );
-  }
-
-  const box = 150 * s;
-  // The figure must fit between the corners: smaller as it gets longer ("1", "50", "100", "1,000").
-  const size = ({ 1: 84, 2: 70, 3: 54 } as Record<number, number>)[face.big.length] ?? 40;
+// Keep the artwork tied to the list, even if a remote portrait or poster is unavailable.
+function ListArt({ face, s }: { face: CardFace; s: number }) {
+  const portrait = imageUrl(face.image, 'w500');
+  const posters = (face.posters ?? []).filter(Boolean).slice(0, 3);
+  const palette = ['#FFC783', '#ADE7D3', '#D6C6FC', '#FFB7A8', '#B4E2FA'];
+  const seed = Array.from(face.id).reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) >>> 0, 0);
+  const color = palette[seed % palette.length];
+  const pictures = portrait ? [portrait] : posters.length ? posters.map(path => imageUrl(path, 'w342')) : [undefined];
+  const initials = face.title.replace(/^(Fan of |Completed )/, '').split(/\s+/).slice(0, 2).map(word => word[0]).join('');
   return (
-    <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>
-      <Viewfinder size={box} thickness={Math.max(1.5, 2.5 * s)} color={color}>
-        {/* The figure alone sits in the middle of the frame; the unit hangs between the bottom corners. */}
-        <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>
-          <T
-            numberOfLines={1}
-            style={{
-              fontFamily: Fonts.display,
-              fontSize: size * s,
-              lineHeight: size * 1.08 * s,
-              color: locked ? Colors.textMuted : Colors.text,
-              // Serif digits sit above the middle of their line box; nudge them down to look centred.
-              transform: [{ translateY: size * 0.06 * s }],
-            }}>
-            {face.big}
-          </T>
-        </View>
-        <T style={[styles.tiny, { position: 'absolute', bottom: box * 0.14 - 6 * s, fontSize: 10 * s, lineHeight: 12 * s, color, letterSpacing: 2 * s }]}>
-          {face.unit.toUpperCase()}
-        </T>
-      </Viewfinder>
+    <View style={[styles.center, StyleSheet.absoluteFill, { backgroundColor: color }]}>
+      <LinearGradient colors={['#FFFFFF80', '#FFFFFF00']} style={StyleSheet.absoluteFill} />
+      {/* A ticket pattern derived from the list ID stays visible when artwork is shared across lists. */}
+      <View style={[styles.row, { position: 'absolute', left: 0, right: 0, opacity: 0.46 }]}>
+        {Array.from({ length: 16 }, (_, i) => (
+          <View key={i} style={{ width: 10 * s, height: (40 + ((seed >>> (i * 2)) & 3) * 32) * s,
+            borderRadius: 9 * s, backgroundColor: Colors.surface }} />
+        ))}
+      </View>
+      {pictures.map((uri, i) => {
+        const offset = i - (pictures.length - 1) / 2;
+        return (
+          <View key={i} style={[styles.poster, {
+            width: 105 * s, height: 155 * s, borderWidth: Math.max(1, 4 * s), borderRadius: 9 * s,
+            zIndex: i === 1 ? 2 : 1,
+            transform: [{ translateX: offset * 66 * s }, { translateY: Math.abs(offset) * 11 * s }, { rotate: `${offset * 12 - 3}deg` }],
+          }]}>
+            <T allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit style={[styles.bold, { fontSize: 48 * s, color }]}>{initials}</T>
+            {uri && <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="top" />}
+          </View>
+        );
+      })}
+      <Image source={require('../../assets/plotpup/puppy.png')} style={{ position: 'absolute', width: 84 * s, height: 69 * s, bottom: -6 * s, right: 5 * s, zIndex: 3 }} />
     </View>
+  );
+}
+
+export function CardThumbnail({ card, width, onPress }: { card: Card; width: number; onPress: () => void }) {
+  const locked = card.earnedAt === null;
+  const progress = locked ? { value: card.value / Math.max(1, card.target), label: progressLabel(card) } : undefined;
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button"
+      style={({ pressed }) => [{ width, gap: 4 }, pressed && { opacity: 0.8, transform: [{ scale: 0.96 }] }]}>
+      <BadgeCard face={card} width={width} earnedAt={card.earnedAt} locked={locked} progress={progress} shine={false} />
+      {progress && (
+        <T variant="caption" numberOfLines={2} style={{ fontSize: 11, textAlign: 'center' }}>
+          {progress.label.replace(tr('Best run: '), '')}
+        </T>
+      )}
+    </Pressable>
   );
 }
 
@@ -261,27 +202,32 @@ function Sheen({ width, height }: { width: number; height: number }) {
   );
 }
 
-/** The back of a card, shown before a new card flips over. */
+/** The reverse is visible during the first unlock. */
 export function CardBack({ width }: { width: number }) {
   const s = width / 300;
   return (
-    <View style={{ width, height: Math.round(width * CARD_RATIO), borderRadius: 14 * s, overflow: 'hidden', backgroundColor: Colors.surface }}>
-      <LinearGradient colors={['#1F1F1F', '#0B0B0B']} style={StyleSheet.absoluteFill} />
-      <View style={[StyleSheet.absoluteFill, { margin: 12 * s, borderWidth: 1, borderColor: Colors.border, borderRadius: 8 * s, alignItems: 'center', justifyContent: 'center', gap: 14 * s }]}>
-        <Logo size={72 * s} />
-        <T style={[styles.tiny, { fontSize: 11 * s, letterSpacing: 4 * s, color: Colors.textSecondary }]}>PLOTPUP</T>
+    <View style={[styles.shell, { width, height: Math.round(width * CARD_RATIO), borderRadius: cardRadius(width),
+      borderWidth: frameWidth(s), borderColor: Colors.text, backgroundColor: Colors.caramel, padding: 11 * s }]}>
+      <View style={[styles.center, { flex: 1, borderWidth: 2 * s, borderColor: Colors.text, borderRadius: 6 * s, overflow: 'hidden' }]}>
+        <LinearGradient colors={[Colors.accentSoft, Colors.caramel, Colors.orange]} style={StyleSheet.absoluteFill} />
+        {[-1, 1].map(side => (
+          <T key={side} allowFontScaling={false} style={[styles.bold, { position: 'absolute', fontSize: 22 * s, color: Colors.text,
+            transform: [{ translateY: side * 160 * s }] }]}>✦  ★  ✦</T>
+        ))}
+        <Image source={require('../../assets/plotpup/puppy.png')} style={{ width: 178 * s, height: 146 * s }} />
+        <T allowFontScaling={false} style={[styles.bold, { fontSize: 45 * s, letterSpacing: -2 * s }]}>PlotPup</T>
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  inner: { flex: 1, backgroundColor: '#121212', overflow: 'hidden' },
+  shell: { overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  tiny: { fontFamily: Fonts.semibold, color: Colors.textSecondary, letterSpacing: 1 },
-  art: { flex: 1, overflow: 'hidden', backgroundColor: '#0B0B0B', borderWidth: StyleSheet.hairlineWidth },
-  familyChip: { position: 'absolute', flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(16,16,16,0.72)', borderRadius: 99 },
-  lock: { position: 'absolute', borderRadius: 99, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(16,16,16,0.8)' },
-  figure: { position: 'absolute' },
-  track: { backgroundColor: Colors.border, borderRadius: 99, overflow: 'hidden' },
+  bold: { fontFamily: Fonts.display, textAlign: 'center' },
+  art: { overflow: 'hidden', backgroundColor: Colors.background },
+  lock: { position: 'absolute', borderRadius: 99, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.text },
+  copy: { flex: 1, justifyContent: 'center' },
+  center: { alignItems: 'center', justifyContent: 'center' },
+  poster: { position: 'absolute', overflow: 'hidden', borderColor: Colors.surface, backgroundColor: Colors.text, alignItems: 'center', justifyContent: 'center' },
 });

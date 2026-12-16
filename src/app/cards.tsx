@@ -4,23 +4,23 @@ import { tr } from '@/lib/i18n';
  * With `user`, someone else's collection from their public profile (earned cards only).
  */
 import { Stack, router, useLocalSearchParams } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BadgeCard } from '@/components/badge-card';
-import { EmptyState, Loading, T } from '@/components/ui';
+import { CardThumbnail } from '@/components/badge-card';
+import { EmptyState, Loading, ProgressBar, T } from '@/components/ui';
 import { Colors, Fonts, Spacing } from '@/constants/theme';
-import { FAMILIES, progressLabel, RARITIES, type Card, type Rarity } from '@/lib/badges';
+import { FAMILIES, RARITIES, type Card, type Rarity } from '@/lib/badges';
 import { useCards } from '@/lib/badge-store';
 import { usePublicProfile } from '@/lib/social';
 
-const COLUMNS = 3;
 
 export default function CardsScreen() {
   const { user } = useLocalSearchParams<{ user?: string }>();
   const insets = useSafeAreaInsets();
   const { width: screen } = useWindowDimensions();
-  const cardWidth = Math.floor((screen - Spacing.lg * 2 - Spacing.md * (COLUMNS - 1)) / COLUMNS);
+  const columns = Math.max(2, Math.floor((screen - 2 * Spacing.lg + Spacing.md) / (106 + Spacing.md)));
+  const cardWidth = Math.floor((screen - Spacing.lg * 2 - Spacing.md * (columns - 1)) / columns);
 
   const mine = useCards();
   const theirs = usePublicProfile(user ?? '');
@@ -50,12 +50,12 @@ export default function CardsScreen() {
           <T style={styles.count}>{earned.length}</T>
           <T variant="caption">{user ? (earned.length === 1 ? tr("card collected") : tr("cards collected")) : tr("of {0} collected", cards.length)}</T>
         </View>
+        {!user && cards.length > 0 && <ProgressBar value={earned.length / cards.length} />}
         <View style={styles.rarities}>
           {counts.map(({ r, n }) => (
-            <View key={r} style={styles.rarity}>
-              <View style={[styles.dot, { backgroundColor: RARITIES[r].color }]} />
-              <T variant="caption">
-                {n} {RARITIES[r].label.toLowerCase()}
+            <View key={r} style={[styles.rarity, { backgroundColor: RARITIES[r].paper }]}>
+              <T variant="caption" color={RARITIES[r].color} style={{ fontFamily: Fonts.bold }}>
+                {RARITIES[r].label} · {n}
               </T>
             </View>
           ))}
@@ -78,23 +78,12 @@ export default function CardsScreen() {
         return (
           <View key={f.key} style={styles.section}>
             <View style={styles.sectionHead}>
-              <T variant="section">{f.title}</T>
+              <T variant="section" style={{ flexShrink: 1 }}>{f.title}</T>
               {!user ? <T variant="caption">{`${got} / ${set.length}`}</T> : null}
             </View>
             <View style={styles.grid}>
               {set.map((c) => (
-                <Pressable
-                  key={c.id}
-                  onPress={() => open(c)}
-                  style={({ pressed }) => [{ width: cardWidth, gap: 4 }, pressed && { opacity: 0.75, transform: [{ scale: 0.97 }] }]}
-                  accessibilityRole="button">
-                  <BadgeCard face={c} width={cardWidth} earnedAt={c.earnedAt} locked={c.earnedAt === null} shine={false} />
-                  {c.earnedAt === null ? (
-                    <T variant="caption" numberOfLines={1} style={{ fontSize: 11 }}>
-                      {progressLabel(c).replace(tr("Best run: "), '')}
-                    </T>
-                  ) : null}
-                </Pressable>
+                <CardThumbnail key={c.id} card={c} width={cardWidth} onPress={() => open(c)} />
               ))}
             </View>
           </View>
@@ -105,11 +94,10 @@ export default function CardsScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: { paddingHorizontal: Spacing.lg, paddingTop: Spacing.md, gap: Spacing.sm },
+  header: { marginHorizontal: Spacing.lg, padding: Spacing.lg, backgroundColor: Colors.surface, borderRadius: 24, borderColor: Colors.border, borderWidth: 1, gap: Spacing.md },
   count: { fontFamily: Fonts.display, fontSize: 56, lineHeight: 60, color: Colors.text },
-  rarities: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md },
-  rarity: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  dot: { width: 8, height: 8, borderRadius: 4 },
+  rarities: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.xs },
+  rarity: { paddingVertical: 5, paddingHorizontal: 9, borderRadius: 99 },
   section: { marginTop: Spacing.xl, paddingHorizontal: Spacing.lg, gap: Spacing.md },
   sectionHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md },
