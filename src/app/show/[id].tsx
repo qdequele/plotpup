@@ -13,7 +13,7 @@ import { WhereToWatch } from '@/components/where-to-watch';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import type { EpisodeRow } from '@/lib/db';
 import { episodeCode, formatDate, todayISO, year } from '@/lib/format';
-import type { CastMember } from '@/lib/tmdb';
+import type { CastMember, FullShow } from '@/lib/tmdb';
 import { unwatchedBefore } from '@/lib/progress';
 import {
   useArchiveShow,
@@ -36,6 +36,7 @@ export default function ShowScreen() {
 
   const followed = !!local.data;
   const show = local.data ?? tv.data;
+  const catalogEpisodes = useMemo(() => (tv.data ? catalogRows(tv.data) : []), [tv.data]);
 
   if (!show) {
     if (tv.error) return <ErrorState error={tv.error} />;
@@ -97,28 +98,40 @@ export default function ShowScreen() {
         </DetailHeader>
         <WhereToWatch kind="tv" id={id} />
 
-        {followed ? (
-          <Seasons showId={id} episodes={episodes.data ?? []} cast={tv.data?.cast ?? []} />
-        ) : tv.data ? (
-          <View style={{ padding: Spacing.lg, gap: Spacing.sm }}>
-            <T variant="section">{tr("Seasons")}</T>
-            {tv.data.seasons
-              .filter((s) => s.season_number > 0)
-              .map((s) => (
-                <View key={s.id} style={styles.seasonHeader}>
-                  <T style={{ flex: 1, fontWeight: '700' }}>{s.name}</T>
-                  <T variant="caption">
-                    {s.episode_count} episodes{s.air_date ? ` · ${year(s.air_date)}` : ''}
-                  </T>
-                </View>
-              ))}
-          </View>
+        {episodes.data && episodes.data.length > 0 ? (
+          <Seasons showId={id} episodes={episodes.data} cast={tv.data?.cast ?? []} />
+        ) : catalogEpisodes.length > 0 ? (
+          // Not followed yet: list the catalogue's episodes; checking one follows the show.
+          <Seasons showId={id} episodes={catalogEpisodes} cast={tv.data?.cast ?? []} />
         ) : null}
         <InLists kind="tv" id={id} />
       </ScrollView>
       <WatchPrompt bottom={insets.bottom + Spacing.lg} />
     </View>
   );
+}
+
+/** The catalogue's episodes shaped like local rows, none watched, for a show not followed yet. */
+function catalogRows(show: FullShow): EpisodeRow[] {
+  return show.seasons
+    .flatMap((s) => s.episodes ?? [])
+    .map((e): EpisodeRow => ({
+      id: e.id,
+      show_id: show.id,
+      season: e.season_number,
+      number: e.episode_number,
+      name: e.name,
+      overview: e.overview,
+      air_date: e.air_date || null,
+      runtime: e.runtime,
+      still_path: e.still_path,
+      watched_at: null,
+      reaction: null,
+      platform: null,
+      company: null,
+      favorite_character: null,
+    }))
+    .sort((a, b) => a.season - b.season || a.number - b.number);
 }
 
 function Overview({ text }: { text: string }) {

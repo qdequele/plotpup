@@ -154,10 +154,21 @@ export function useRefreshAll() {
 
 export function useSetWatched() {
   return useMutation({
-    mutationFn: ({ showId, episodeIds, watched }: { showId: number; episodeIds: number[]; watched: boolean }) =>
-      store.setEpisodesWatched(showId, episodeIds, watched),
+    mutationFn: async ({ showId, episodeIds, watched }: { showId: number; episodeIds: number[]; watched: boolean }) => {
+      // Checking an episode of a show you don't follow yet follows it first: one step, not two.
+      let followed = false;
+      if (watched && episodeIds.length > 0 && !(await store.isFollowing(showId))) {
+        await followShow(showId);
+        followed = true;
+      }
+      await store.setEpisodesWatched(showId, episodeIds, watched);
+      return { followed };
+    },
     onMutate: tick,
-    onSuccess: invalidateDb,
+    onSuccess: ({ followed }) => {
+      if (followed) offerEpisodeReminders();
+      return invalidateDb();
+    },
   });
 }
 
