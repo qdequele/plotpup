@@ -10,14 +10,15 @@ import * as Sharing from 'expo-sharing';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Alert, Linking, Platform, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useReducedMotion, useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { captureRef } from 'react-native-view-shot';
 
-import { BadgeCard, CardBack, familyLabel } from '@/components/badge-card';
+import { BadgeCard, CardBack, CARD_RATIO, cardRadius, familyLabel } from '@/components/badge-card';
 import { Button, EmptyState, HeaderClose, Loading, ProgressBar, T } from '@/components/ui';
 import { Colors, Fonts, Spacing } from '@/constants/theme';
 import { localizedFace, cardNumber, progressLabel, RARITIES, shareText, type CardFace } from '@/lib/badges';
+import { cardArt } from '@/lib/card-art';
 import { markCardSeen, useCards } from '@/lib/badge-store';
 import { useMyProfile, usePublicProfile } from '@/lib/social';
 
@@ -69,6 +70,10 @@ function CardView({ shown, owner, isMine, reveal }: { shown: Shown; owner: strin
   const locked = earnedAt === null;
   const face = localizedFace(rawFace);
   const rarity = RARITIES[face.rarity];
+  const art = cardArt[face.id];
+  const title = art ? tr(art.name) : face.title;
+  const reduced = useReducedMotion();
+  const animate = reveal && !reduced;
   const insets = useSafeAreaInsets();
   const { width: screen } = useWindowDimensions();
   const width = Math.min(screen - Spacing.xxl * 2, 340);
@@ -76,17 +81,17 @@ function CardView({ shown, owner, isMine, reveal }: { shown: Shown; owner: strin
   const [busy, setBusy] = useState<'image' | 'x' | null>(null);
 
   // Flip in, for a card just earned.
-  const flip = useSharedValue(reveal ? 180 : 0);
-  const pop = useSharedValue(reveal ? 0.82 : 1);
+  const flip = useSharedValue(animate ? 180 : 0);
+  const pop = useSharedValue(animate ? 0.82 : 1);
   useEffect(() => {
-    if (!reveal) return;
+    if (!animate) return;
     flip.value = withDelay(350, withTiming(0, { duration: 750, easing: Easing.out(Easing.cubic) }));
     pop.value = withDelay(350, withSpring(1, { damping: 11, stiffness: 120 }));
     const t = setTimeout(() => {
       if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     }, 750);
     return () => clearTimeout(t);
-  }, [reveal, flip, pop]);
+  }, [animate, flip, pop]);
 
   // Tilt with a finger, springing back on release.
   const rx = useSharedValue(0);
@@ -96,6 +101,7 @@ function CardView({ shown, owner, isMine, reveal }: { shown: Shown; owner: strin
     return Math.max(-14, Math.min(14, v));
   };
   const pan = usePanGesture({
+    enabled: !reduced,
     onUpdate: (e) => {
       'worklet';
       rx.value = clamp(-e.translationY / 9);
@@ -133,7 +139,7 @@ function CardView({ shown, owner, isMine, reveal }: { shown: Shown; owner: strin
     try {
       const uri = await capture();
       if (!(await Sharing.isAvailableAsync())) throw new Error(tr("Sharing isn’t available on this device."));
-      await Sharing.shareAsync(uri, { mimeType: 'image/png', UTI: 'public.png', dialogTitle: face.title });
+      await Sharing.shareAsync(uri, { mimeType: 'image/png', UTI: 'public.png', dialogTitle: title });
     } catch (e) {
       Alert.alert(tr("Could not share the card"), e instanceof Error ? e.message : String(e));
     } finally {
@@ -144,7 +150,7 @@ function CardView({ shown, owner, isMine, reveal }: { shown: Shown; owner: strin
   async function postOnX() {
     setBusy('x');
     try {
-      const text = encodeURIComponent(shareText(face, owner));
+      const text = encodeURIComponent(shareText({ ...face, title }, owner));
       await Linking.openURL(`https://x.com/intent/post?text=${text}`);
     } catch (e) {
       Alert.alert(tr("Could not open X"), e instanceof Error ? e.message : String(e));
@@ -167,19 +173,20 @@ function CardView({ shown, owner, isMine, reveal }: { shown: Shown; owner: strin
 
       <GestureDetector gesture={pan}>
         <View ref={stage} collapsable={false} style={styles.stage}>
-          <View style={{ width, height: Math.round(width * 1.4) }}>
-            <Animated.View style={[StyleSheet.absoluteFill, styles.face, back, { borderRadius: (14 * width) / 300 }]}>
+          <View style={{ width, height: Math.round(width * CARD_RATIO) }}>
+            <Animated.View style={[StyleSheet.absoluteFill, styles.face, back, { borderRadius: cardRadius(width) }]}>
               <CardBack width={width} />
             </Animated.View>
             <Animated.View
-              style={[StyleSheet.absoluteFill, styles.face, front, { shadowColor: rarity.color, borderRadius: (14 * width) / 300 }]}>
+              style={[StyleSheet.absoluteFill, styles.face, front, { shadowColor: rarity.color, borderRadius: cardRadius(width) }]}>
               <BadgeCard
                 face={rawFace}
                 width={width}
                 earnedAt={earnedAt}
                 owner={owner}
                 locked={locked}
-                progress={locked ? { value: shown.value / shown.target, label: progressLabel({ ...face, ...shown }) } : undefined}
+                shine={!busy}
+                progress={locked ? { value: shown.value / Math.max(1, shown.target), label: progressLabel({ ...face, ...shown }) } : undefined}
               />
             </Animated.View>
           </View>
@@ -194,7 +201,7 @@ function CardView({ shown, owner, isMine, reveal }: { shown: Shown; owner: strin
 
       <View style={styles.body}>
         <View style={styles.meta}>
-          <Meta label={tr("Rarity")} value={rarity.label} color={Colors.accent} />
+          <Meta label={tr("Rarity")} value={rarity.label} color={rarity.color} />
           <Meta label={tr("Set")} value={familyLabel(face.family)} />
           <Meta label={tr("Number")} value={cardNumber(face.number).replace('No. ', '#')} />
         </View>
@@ -203,7 +210,7 @@ function CardView({ shown, owner, isMine, reveal }: { shown: Shown; owner: strin
           <View style={{ gap: Spacing.sm }}>
             <T style={{ fontWeight: '700' }}>{tr("Locked")}</T>
             <T color={Colors.textSecondary}>{face.description}</T>
-            <ProgressBar value={shown.value / shown.target} style={{ marginTop: Spacing.xs }} />
+            <ProgressBar value={shown.value / Math.max(1, shown.target)} style={{ marginTop: Spacing.xs }} />
             <T variant="caption">{progressLabel({ ...face, ...shown })}</T>
           </View>
         ) : (
@@ -256,7 +263,7 @@ function Meta({ label, value, color = Colors.text }: { label: string; value: str
 const styles = StyleSheet.create({
   banner: { alignItems: 'center', paddingTop: Spacing.sm },
   stage: { alignItems: 'center', paddingVertical: Spacing.xl, paddingHorizontal: Spacing.xxl, backgroundColor: Colors.background, gap: Spacing.lg },
-  face: { backfaceVisibility: 'hidden', backgroundColor: '#121212', shadowOpacity: 0.45, shadowRadius: 28, shadowOffset: { width: 0, height: 10 } },
+  face: { backfaceVisibility: 'hidden', backgroundColor: Colors.surface, shadowOpacity: 0.19, shadowRadius: 15, shadowOffset: { width: 0, height: 10 } },
   caption: { fontFamily: Fonts.semibold, fontSize: 12, letterSpacing: 1, color: Colors.textSecondary },
   body: { paddingHorizontal: Spacing.lg, gap: Spacing.lg },
   meta: { flexDirection: 'row', gap: Spacing.md, paddingVertical: Spacing.md, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: Colors.border },

@@ -41,11 +41,11 @@ export type Card = CardFace & {
   target: number;
 };
 
-export const RARITIES: Record<Rarity, { label: string; color: string; glow: string }> = {
-  common: { get label() { return tr("Common"); }, color: '#B9B4AA', glow: 'rgba(185,180,170,0.28)' },
-  rare: { get label() { return tr("Rare"); }, color: '#6FB6FF', glow: 'rgba(111,182,255,0.32)' },
-  epic: { get label() { return tr("Epic"); }, color: '#B98CFF', glow: 'rgba(185,140,255,0.34)' },
-  legendary: { get label() { return tr("Legendary"); }, color: '#FFBC58', glow: 'rgba(255,188,88,0.36)' },
+export const RARITIES: Record<Rarity, { label: string; color: string; paper: string; stars: number }> = {
+  common: { get label() { return tr("Common"); }, color: '#80512D', paper: '#FFF6DC', stars: 1 },
+  rare: { get label() { return tr("Rare"); }, color: '#166057', paper: '#DDF7ED', stars: 2 },
+  epic: { get label() { return tr("Epic"); }, color: '#68419B', paper: '#F1E7FF', stars: 3 },
+  legendary: { get label() { return tr("Legendary"); }, color: '#8C310E', paper: '#FFE09D', stars: 4 },
 };
 
 export const FAMILIES: { key: Family; title: string }[] = [
