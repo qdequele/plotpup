@@ -137,6 +137,8 @@ export const messages = {
   "Account deleted": ["Compte supprimé","Cuenta eliminada","Konto gelöscht","Account eliminato"],
   "Your account and everything saved with it are gone.": ["Ton compte et toutes ses données ont été supprimés.","Tu cuenta y sus datos se han eliminado.","Konto und Daten wurden gelöscht.","Account e dati eliminati."],
   "Could not delete your account": ["Suppression impossible","No se pudo eliminar la cuenta","Konto konnte nicht gelöscht werden","Impossibile eliminare l’account"],
+  "Confirm with the Apple Account linked to PlotPup and try again.": ["Confirme avec le compte Apple associé à PlotPup et réessaie.","Confirma con la cuenta de Apple vinculada a PlotPup e inténtalo de nuevo.","Bestätige mit dem mit PlotPup verknüpften Apple Account und versuche es erneut.","Conferma con l’Apple Account collegato a PlotPup e riprova."],
+  "Could not delete your PlotPup account linked to Apple. Try again or contact support.": ["Impossible de supprimer ton compte PlotPup lié à Apple. Réessaie ou contacte l’assistance.","No se pudo eliminar tu cuenta de PlotPup vinculada a Apple. Inténtalo de nuevo o contacta con soporte.","Dein mit Apple verknüpftes PlotPup-Konto konnte nicht gelöscht werden. Versuche es erneut oder kontaktiere den Support.","Impossibile eliminare l’account PlotPup collegato ad Apple. Riprova o contatta l’assistenza."],
   "Account": ["Compte","Cuenta","Konto","Account"],
   "Public watchlist": ["Liste publique","Lista pública","Öffentliche Merkliste","Lista pubblica"],
   "Show your watchlist on your profile": ["Afficher ta liste sur ton profil","Mostrar tu lista en el perfil","Merkliste im Profil zeigen","Mostra la lista sul profilo"],

@@ -182,9 +182,32 @@ export async function signOut() {
  * movies on this phone stay on it. Runs the `delete-account` Edge Function, which holds the admin key.
  */
 export async function deleteAccount() {
-  const { error } = await supabase.functions.invoke('delete-account', { body: {} });
-  if (error) throw new Error(error.message);
+  const { data: { user }, error: lookupError } = await supabase.auth.getUser();
+  if (lookupError || !user?.identities) throw new Error(tr("Could not delete your account"));
+  const apple = user.identities.find(identity => identity.provider === 'apple');
+  let appleCode: string | undefined;
+  if (apple) {
+    try {
+      // Reauthorize without changing the Supabase session or persisting an Apple token.
+      const credential = await AppleAuthentication.signInAsync();
+      if (credential.user !== (apple.identity_data?.sub ?? apple.id) || !credential.authorizationCode) {
+        throw new Error();
+      }
+      appleCode = credential.authorizationCode;
+    } catch (e) {
+      if ((e as { code?: string }).code === 'ERR_REQUEST_CANCELED') return false;
+      throw new Error(tr("Confirm with the Apple Account linked to PlotPup and try again."));
+    }
+  }
+  if (getSession()?.user.id !== user.id) throw new Error(tr("Could not delete your account"));
+  const { data, error } = await supabase.functions.invoke('delete-account', {
+    body: { appleCode, expectedUserId: user.id },
+  });
+  if (error || data?.deleted !== true) {
+    throw new Error(apple ? tr("Could not delete your PlotPup account linked to Apple. Try again or contact support.") : tr("Could not delete your account"));
+  }
   await signOut();
+  return true;
 }
 
 // ---------- My profile ----------

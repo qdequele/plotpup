@@ -100,7 +100,9 @@ function Account() {
           style: 'destructive',
           onPress: () =>
             deleteAccount.mutate(undefined, {
-              onSuccess: () => Alert.alert(tr("Account deleted"), tr("Your account and everything saved with it are gone.")),
+              onSuccess: deleted => {
+                if (deleted) Alert.alert(tr("Account deleted"), tr("Your account and everything saved with it are gone."));
+              },
               onError: (e) => Alert.alert(tr("Could not delete your account"), e.message),
             }),
         },
