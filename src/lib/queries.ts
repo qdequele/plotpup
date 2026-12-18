@@ -68,6 +68,8 @@ export const useLocalEpisodes = (id: number) =>
   useQuery({ queryKey: ['db', 'episodes', id], queryFn: () => store.getEpisodes(id), ...local });
 export const useLocalMovie = (id: number) =>
   useQuery({ queryKey: ['db', 'movie', id], queryFn: async () => (await store.getMovie(id)) ?? null, ...local });
+export const usePastRuns = (id: number) =>
+  useQuery({ queryKey: ['db', 'pastRuns', id], queryFn: () => store.getPastRuns(id), ...local });
 export const useFavorites = () => useQuery({ queryKey: ['db', 'favorites'], queryFn: store.getFavorites, ...local });
 
 // ---------- Catalogue reads (Meilisearch) ----------
@@ -135,6 +137,11 @@ export function useFollowShow() {
 
 export function useUnfollowShow() {
   return useMutation({ mutationFn: (id: number) => store.unfollowShow(id), onSuccess: invalidateDb });
+}
+
+/** Starts a show again: unchecks its episodes and keeps their watches as an earlier run. */
+export function useRestartShow() {
+  return useMutation({ mutationFn: (id: number) => store.restartShow(id), onSuccess: invalidateDb });
 }
 
 export function useArchiveShow() {

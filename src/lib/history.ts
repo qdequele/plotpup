@@ -11,6 +11,9 @@ import { tr } from '@/lib/i18n';
  * A row also carries the item's marks: a show's or movie's rating and favourite date, and for a watched
  * episode or movie how it went (feelings in `reaction`, platform, company, favourite character).
  *
+ * Earlier watches of a restarted show (`past_watches`, see restartShow in db.ts) sync on their own: rows never
+ * change, so each is uploaded once and downloaded once. Removing a show deletes its rows on the server too.
+ *
  * Restored shows and movies get their details from the catalogue (Meilisearch), or failing that from the
  * Supabase `titles` table; shows then get their episodes from the next refresh.
  */
@@ -113,6 +116,7 @@ async function seed(userId: string) {
     await db.runAsync(
       `INSERT OR IGNORE INTO sync_outbox (kind, tmdb_id, show_id, changed_at) SELECT 'movie', id, NULL, COALESCE(watched_at, added_at) FROM movies`
     );
+    await db.runAsync('UPDATE past_watches SET uploaded = 0');
   });
   setSetting(key, '1');
 }
@@ -163,15 +167,57 @@ let serverReady = false;
 async function checkServer() {
   if (serverReady) return;
   const { error } = await supabase.from('library_items').select(`rating, favorited_at, ${DETAILS}`).limit(0);
-  if (error) throw new Error(`The Supabase database needs the latest migration (supabase db push): ${error.message}`);
+  const past = (await supabase.from('past_watches').select('restarted_at').limit(0)).error;
+  const failed = error ?? past;
+  if (failed) throw new Error(`The Supabase database needs the latest migration (supabase db push): ${failed.message}`);
   serverReady = true;
+}
+
+type PastWatchRow = {
+  episode_id: number;
+  show_id: number;
+  watched_at: number;
+  minutes: number;
+  restarted_at: number;
+} & Details;
+
+/** Deletes on the server the earlier watches of removed shows, then uploads the earlier watches not there yet. */
+async function pushPastWatches(userId: string) {
+  // Deletions first: a show removed then started again on this phone keeps the rows written since.
+  const removed = await db.getAllAsync<OutboxRow>(`SELECT * FROM sync_outbox WHERE kind = 'past'`);
+  for (const o of removed) {
+    check(await supabase.from('past_watches').delete().eq('user_id', userId).eq('show_id', o.tmdb_id));
+    await db.runAsync(`DELETE FROM sync_outbox WHERE kind = 'past' AND tmdb_id = ? AND changed_at = ?`, o.tmdb_id, o.changed_at);
+  }
+  for (;;) {
+    const batch = await db.getAllAsync<PastWatchRow>(
+      `SELECT episode_id, show_id, watched_at, minutes, restarted_at, ${DETAILS} FROM past_watches WHERE uploaded = 0 LIMIT 500`
+    );
+    if (batch.length === 0) return;
+    const rows = batch.map((p) => ({
+      user_id: userId,
+      episode_id: p.episode_id,
+      show_id: p.show_id,
+      watched_at: iso(p.watched_at),
+      minutes: p.minutes,
+      restarted_at: iso(p.restarted_at),
+      ...details(p),
+    }));
+    check(await supabase.from('past_watches').upsert(rows, { onConflict: 'user_id,episode_id,watched_at', ignoreDuplicates: true }));
+    await transaction(async () => {
+      for (const p of batch) {
+        await db.runAsync('UPDATE past_watches SET uploaded = 1 WHERE episode_id = ? AND watched_at = ?', p.episode_id, p.watched_at);
+      }
+    });
+  }
 }
 
 async function push(userId: string) {
   await checkServer();
   await seed(userId);
+  await pushPastWatches(userId);
   for (;;) {
-    const batch = await db.getAllAsync<OutboxRow>('SELECT * FROM sync_outbox ORDER BY changed_at LIMIT 500');
+    const batch = await db.getAllAsync<OutboxRow>(`SELECT * FROM sync_outbox WHERE kind != 'past' ORDER BY changed_at LIMIT 500`);
     if (batch.length === 0) return;
     const items = [];
     for (const o of batch) {
@@ -265,6 +311,7 @@ async function apply(rows: RemoteItem[]) {
         if (r.removed) {
           await db.runAsync('DELETE FROM shows WHERE id = ?', r.tmdb_id);
           await db.runAsync('DELETE FROM episodes WHERE show_id = ?', r.tmdb_id);
+          await db.runAsync('DELETE FROM past_watches WHERE show_id = ?', r.tmdb_id);
         } else if (haveShows.has(r.tmdb_id)) {
           await db.runAsync(
             'UPDATE shows SET archived = ?, rating = ?, favorited_at = ? WHERE id = ?',
@@ -363,6 +410,51 @@ async function pull(userId: string) {
   return { applied, added };
 }
 
+/** Downloads the earlier watches that reached the server since the last sync. Returns how many were new here. */
+async function pullPastWatches(userId: string) {
+  const key = `past_watches_cursor:${userId}`;
+  const cursor = getSetting(key);
+  const since = cursor ? new Date(Date.parse(cursor) - 60_000).toISOString() : '1970-01-01T00:00:00Z';
+  let applied = 0;
+  let last = cursor;
+  for (let from = 0; ; from += PAGE) {
+    const rows = check(
+      await supabase
+        .from('past_watches')
+        .select(`episode_id, show_id, watched_at, minutes, restarted_at, ${DETAILS}, synced_at`)
+        .eq('user_id', userId)
+        .gt('synced_at', since)
+        .order('synced_at')
+        .order('episode_id')
+        .order('watched_at')
+        .range(from, from + PAGE - 1)
+    ) as ({ episode_id: number; show_id: number; watched_at: string; minutes: number; restarted_at: string; synced_at: string } & Details)[];
+    if (rows.length === 0) break;
+    await transaction(async () => {
+      for (const r of rows) {
+        const res = await db.runAsync(
+          `INSERT OR IGNORE INTO past_watches
+             (episode_id, show_id, watched_at, minutes, restarted_at, ${DETAILS}, uploaded) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
+          r.episode_id,
+          r.show_id,
+          ms(r.watched_at),
+          r.minutes,
+          ms(r.restarted_at),
+          r.reaction ?? null,
+          r.platform ?? null,
+          r.company ?? null,
+          r.favorite_character ?? null
+        );
+        applied += res.changes;
+      }
+    });
+    last = rows[rows.length - 1].synced_at;
+    if (rows.length < PAGE) break;
+  }
+  if (last) setSetting(key, last);
+  return applied;
+}
+
 /** Whether this phone has downloaded the account's history at least once. */
 export function hasPulled(userId: string) {
   return !!getSetting(`history_pulled:${userId}`);
@@ -389,7 +481,7 @@ export function syncHistory(): Promise<{ applied: number; added: number[] }> {
         if (!userId) break;
         await push(userId);
         const r = await pull(userId);
-        total.applied += r.applied;
+        total.applied += r.applied + (await pullPastWatches(userId));
         total.added.push(...r.added);
       } while (again);
       setStatus({ running: false, lastSyncedAt: Date.now(), error: null });
