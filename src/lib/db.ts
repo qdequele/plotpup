@@ -11,6 +11,8 @@ import { tr } from '@/lib/i18n';
  * - Ratings and favourites are columns of `shows` and `movies`. How a watch went (feelings, where, with whom,
  *   favourite character; see watch-details.ts) are columns of `watched_episodes` and `movies`: they belong
  *   to the title or the watch, and sync with it.
+ * - `past_watches` keeps the episodes of a show watched before the user started it again (restartShow). They
+ *   count in stats and cards like any watch, and sync to Supabase on their own (see history.ts).
  */
 import * as SQLite from 'expo-sqlite';
 
@@ -110,6 +112,24 @@ const MIGRATIONS: string[] = [
     seen INTEGER NOT NULL DEFAULT 0
   );
   `,
+  // v6: earlier watches of a show started again. A row never changes once written; `minutes` is kept with it
+  // so stats need no episode metadata. `restarted_at` groups the rows of one restart. `uploaded` = on the server.
+  `
+  CREATE TABLE IF NOT EXISTS past_watches (
+    episode_id INTEGER NOT NULL,
+    show_id INTEGER NOT NULL,
+    watched_at INTEGER NOT NULL,
+    minutes INTEGER NOT NULL DEFAULT 0,
+    reaction TEXT,
+    platform TEXT,
+    company TEXT,
+    favorite_character TEXT,
+    restarted_at INTEGER NOT NULL,
+    uploaded INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (episode_id, watched_at)
+  );
+  CREATE INDEX IF NOT EXISTS past_watches_show ON past_watches (show_id);
+  `,
 ];
 
 function migrate() {
@@ -161,8 +181,11 @@ export function setSetting(key: string, value: string | null) {
 
 export type OutboxKind = 'show' | 'episode' | 'movie';
 
-/** Records that an item changed, so the next sync uploads its current state. */
-export function touch(kind: OutboxKind, tmdbId: number, showId: number | null = null, at = Date.now()) {
+/**
+ * Records that an item changed, so the next sync uploads its current state. 'past' (tmdb id = a show) means the
+ * show's earlier watches were deleted and the server's copy must go too.
+ */
+export function touch(kind: OutboxKind | 'past', tmdbId: number, showId: number | null = null, at = Date.now()) {
   return db.runAsync(
     `INSERT INTO sync_outbox (kind, tmdb_id, show_id, changed_at) VALUES (?, ?, ?, ?)
      ON CONFLICT(kind, tmdb_id) DO UPDATE SET
@@ -323,6 +346,8 @@ export async function unfollowShow(showId: number) {
     await db.runAsync('DELETE FROM shows WHERE id = ?', showId);
     await db.runAsync('DELETE FROM episodes WHERE show_id = ?', showId);
     await db.runAsync('DELETE FROM watched_episodes WHERE show_id = ?', showId);
+    const past = await db.runAsync('DELETE FROM past_watches WHERE show_id = ?', showId);
+    if (past.changes > 0) await touch('past', showId);
   });
 }
 
@@ -369,6 +394,45 @@ export async function setSeenThrough(showId: number, through: number) {
   const { add, remove } = planSeenThrough(rows.map((e) => ({ ...e, watched: !!e.watched })), through, todayISO());
   await setEpisodesWatched(showId, add, true);
   await setEpisodesWatched(showId, remove, false);
+}
+
+/**
+ * Starts a followed show again: every watched episode is unchecked, and its watch (date, length, how it went)
+ * moves to `past_watches`, so it stays in the history, stats and cards. Returns how many episodes moved.
+ */
+export async function restartShow(showId: number, now = Date.now()) {
+  let moved = 0;
+  await transaction(async () => {
+    const watched = await db.getAllAsync<{ episode_id: number }>('SELECT episode_id FROM watched_episodes WHERE show_id = ?', showId);
+    if (watched.length === 0) return;
+    await db.runAsync(
+      `INSERT OR IGNORE INTO past_watches
+         (episode_id, show_id, watched_at, minutes, reaction, platform, company, favorite_character, restarted_at)
+       SELECT w.episode_id, w.show_id, w.watched_at, COALESCE(e.runtime, s.episode_run_time, 0),
+         w.reaction, w.platform, w.company, w.favorite_character, ?
+       FROM watched_episodes w
+       LEFT JOIN episodes e ON e.id = w.episode_id
+       LEFT JOIN shows s ON s.id = w.show_id
+       WHERE w.show_id = ?`,
+      now,
+      showId
+    );
+    await db.runAsync('DELETE FROM watched_episodes WHERE show_id = ?', showId);
+    for (const w of watched) await touch('episode', w.episode_id, showId, now);
+    moved = watched.length;
+  });
+  return moved;
+}
+
+export type PastRun = { restarted_at: number; episodes: number; first: number; last: number };
+
+/** The earlier times a show was watched, oldest first: one entry per restart. */
+export function getPastRuns(showId: number) {
+  return db.getAllAsync<PastRun>(
+    `SELECT restarted_at, COUNT(*) AS episodes, MIN(watched_at) AS first, MAX(watched_at) AS last
+     FROM past_watches WHERE show_id = ? GROUP BY restarted_at ORDER BY restarted_at`,
+    showId
+  );
 }
 
 // ---------- Movies ----------
@@ -436,6 +500,9 @@ export async function getStats(): Promise<Stats> {
      JOIN episodes e ON e.id = w.episode_id
      JOIN shows s ON s.id = w.show_id`
   );
+  const past = await db.getFirstAsync<{ count: number; minutes: number | null }>(
+    'SELECT COUNT(*) AS count, SUM(minutes) AS minutes FROM past_watches'
+  );
   const mv = await db.getFirstAsync<{ count: number; minutes: number | null }>(
     'SELECT COUNT(*) AS count, SUM(COALESCE(runtime, 0)) AS minutes FROM movies WHERE watched_at IS NOT NULL'
   );
@@ -443,8 +510,8 @@ export async function getStats(): Promise<Stats> {
   const wl = await db.getFirstAsync<{ count: number }>('SELECT COUNT(*) AS count FROM movies WHERE watched_at IS NULL');
   return {
     showsFollowed: shows?.count ?? 0,
-    episodesWatched: ep?.count ?? 0,
-    episodeMinutes: ep?.minutes ?? 0,
+    episodesWatched: (ep?.count ?? 0) + (past?.count ?? 0),
+    episodeMinutes: (ep?.minutes ?? 0) + (past?.minutes ?? 0),
     moviesWatched: mv?.count ?? 0,
     movieMinutes: mv?.minutes ?? 0,
     watchlist: wl?.count ?? 0,
@@ -530,6 +597,8 @@ export async function getBadgeInput() {
      FROM watched_episodes w
      JOIN episodes e ON e.id = w.episode_id
      JOIN shows s ON s.id = w.show_id
+     UNION ALL
+     SELECT watched_at AS at, minutes, 'tv' AS kind FROM past_watches
      UNION ALL
      SELECT watched_at AS at, COALESCE(runtime, 0) AS minutes, 'movie' AS kind FROM movies WHERE watched_at IS NOT NULL`
   );

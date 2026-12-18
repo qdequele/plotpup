@@ -11,7 +11,7 @@ import { SocialActions } from '@/components/social-actions';
 import { Button, CheckButton, ErrorState, Icon, Loading, ProgressBar, T } from '@/components/ui';
 import { WhereToWatch } from '@/components/where-to-watch';
 import { Colors, Radius, Spacing } from '@/constants/theme';
-import type { EpisodeRow } from '@/lib/db';
+import type { EpisodeRow, PastRun } from '@/lib/db';
 import { episodeCode, formatDate, todayISO, year } from '@/lib/format';
 import type { CastMember, FullShow } from '@/lib/tmdb';
 import { unwatchedBefore } from '@/lib/progress';
@@ -20,7 +20,9 @@ import {
   useFollowShow,
   useLocalEpisodes,
   useLocalShow,
+  usePastRuns,
   useRefreshShow,
+  useRestartShow,
   useSetWatched,
   useTvDetails,
   useUnfollowShow,
@@ -32,6 +34,7 @@ export default function ShowScreen() {
   const tv = useTvDetails(id);
   const local = useLocalShow(id);
   const episodes = useLocalEpisodes(id);
+  const pastRuns = usePastRuns(id);
   const follow = useFollowShow();
 
   const followed = !!local.data;
@@ -59,7 +62,9 @@ export default function ShowScreen() {
     <View style={{ flex: 1 }}>
       <Stack.Screen
         options={{
-          headerRight: followed ? () => <ShowMenu id={id} name={show.name} archived={!!local.data?.archived} /> : undefined,
+          headerRight: followed
+            ? () => <ShowMenu id={id} name={show.name} archived={!!local.data?.archived} hasWatched={(episodes.data ?? []).some((e) => e.watched_at)} />
+            : undefined,
         }}
       />
       <ScrollView contentInsetAdjustmentBehavior="never" contentContainerStyle={{ paddingBottom: insets.bottom + Spacing.xxl }}>
@@ -71,6 +76,7 @@ export default function ShowScreen() {
                 {watchedCount} {tr("of")} {aired.length} {tr("aired episodes watched")}
                 {local.data?.archived ? tr(" · Archived") : ''}
               </T>
+              {pastRuns.data && pastRuns.data.length > 0 ? <PastRuns runs={pastRuns.data} /> : null}
             </View>
           ) : (
             <Button
@@ -145,13 +151,51 @@ function Overview({ text }: { text: string }) {
   );
 }
 
-function ShowMenu({ id, name, archived }: { id: number; name: string; archived: boolean }) {
+/** The earlier times the show was watched, kept when it was started again. */
+function PastRuns({ runs }: { runs: PastRun[] }) {
+  return (
+    <View style={{ gap: 2 }}>
+      <T variant="caption" color={Colors.textSecondary} style={{ fontWeight: '600' }}>
+        {runs.length === 1 ? tr("Watched once before") : tr("Watched {0} times before", runs.length)}
+      </T>
+      {runs.map((r) => (
+        <T key={r.restarted_at} variant="caption" color={Colors.textMuted}>
+          {tr("{0} episodes · {1} – {2}", r.episodes, formatDate(isoDay(r.first)), formatDate(isoDay(r.last)))}
+        </T>
+      ))}
+    </View>
+  );
+}
+
+/** A timestamp's local calendar day, in the YYYY-MM-DD form formatDate takes. */
+function isoDay(ms: number) {
+  const d = new Date(ms);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function ShowMenu({ id, name, archived, hasWatched }: { id: number; name: string; archived: boolean; hasWatched: boolean }) {
   const refresh = useRefreshShow();
   const archive = useArchiveShow();
   const unfollow = useUnfollowShow();
+  const restart = useRestartShow();
 
   const actions = [
     { label: tr("Refresh episodes"), run: () => refresh.mutate(id, { onError: (e) => Alert.alert(tr("Refresh failed"), e.message) }) },
+    ...(hasWatched
+      ? [
+          {
+            label: tr("Watch again from the start"),
+            run: () =>
+              Alert.alert(tr("Watch {0} again?", name), tr("Every episode will be unchecked. This watch stays in your history, stats and cards."), [
+                { text: tr("Cancel"), style: 'cancel' },
+                {
+                  text: tr("Start again"),
+                  onPress: () => restart.mutate(id, { onError: (e) => Alert.alert(tr("Could not start again"), e.message) }),
+                },
+              ]),
+          },
+        ]
+      : []),
     { label: archived ? tr("Unarchive") : tr("Archive (stop watching)"), run: () => archive.mutate({ id, archived: !archived }) },
     {
       label: tr("Remove show"),
